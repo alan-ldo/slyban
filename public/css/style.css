@@ -1,0 +1,260 @@
+/* =================== RESET =================== */
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+/* =================== CONTAINER =================== */
+.container {
+    display: flex;
+    width: 100%;
+    height: 100vh;
+}
+
+/* =================== LOGIN / CADASTRO =================== */
+.login-section {
+    width: 60%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 50px;
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+}
+
+/* LOGO */
+.app-logo {
+    width: 140px;
+    margin-bottom: 24px;
+}
+
+/* TEXTO */
+.welcome-title {
+    color: #738250;
+    font-size: 32px;
+    margin-bottom: 10px;
+}
+
+.subtitle {
+    color: #6b7280;
+    margin-bottom: 30px;
+}
+
+/* =================== FORM =================== */
+form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+/* INPUTS */
+input {
+    padding: 14px 18px;
+    border-radius: 30px;
+    border: 1.5px solid #738250;
+    font-size: 14px;
+    color: #738250;
+    background-color: #f9f9f2;
+    outline: none;
+}
+
+/* PLACEHOLDER */
+input::placeholder {
+    color: #738250;
+    opacity: 1;
+}
+
+/* FOCO */
+input:focus {
+    border-color: #738250;
+    box-shadow: 0 0 0 1px rgba(115, 130, 80, 0.3);
+}
+
+/* =================== ESQUECEU SENHA =================== */
+.forgot {
+    text-align: right;
+    font-size: 14px;
+    font-weight: bold;
+    color: #738250;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.forgot:hover {
+    transform: scale(1.05);
+}
+
+/* =================== BOTÃO PRINCIPAL =================== */
+.btn-primary {
+    margin-top: 10px;
+    background: #d3d4a3;
+    color: #738250;
+    padding: 14px;
+    border-radius: 30px;
+    border: none;
+    font-weight: bold;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.btn-primary:hover {
+    background: #b7b87f;
+}
+
+/* =================== LINKS =================== */
+.btn-link {
+    margin-top: 18px;
+    text-align: center;
+    display: block;
+    text-decoration: none;
+    color: #738250;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.btn-link:hover {
+    text-decoration: underline;
+}
+
+/* =================== BOTÃO GOOGLE (LOGIN E CADASTRO) =================== */
+.btn-google {
+    margin-top: 14px;
+    border: 1.5px solid #738250;
+    background: #ffffff;
+    padding: 14px 18px;
+    border-radius: 30px;
+    cursor: pointer;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-decoration: none;
+    color: #738250;
+    font-weight: 500;
+    transition: all 0.3s ease;
+}
+
+/* ÍCONE GOOGLE */
+.btn-google img {
+    width: 20px;
+    height: 20px;
+}
+
+/* HOVER GOOGLE */
+.btn-google:hover {
+    background: #f3f4ec;
+    transform: scale(1.02);
+}
+
+/* =================== ILUSTRAÇÃO =================== */
+.illustration-section {
+     width: 45%;
+    background: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 80px 60px;
+}
+
+/* =================== SLIDER =================== */
+.slider {
+    width: 420px;
+    height: 520px;
+    overflow: hidden;
+    border-radius: 20px;
+}
+
+.slides {
+    display: flex;
+    transition: transform 0.5s ease;
+}
+
+.slide {
+    width: 420px;
+    height: 100%;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 0 24px;
+    text-align: center;
+}
+
+/* IMAGEM SLIDER */
+.slide img {
+    max-width: 340px;
+    height: auto;
+    border-radius: 15px;
+}
+
+/* TEXTO SLIDER */
+.slide h2 {
+    color: #738250;
+    font-size: 22px;
+    line-height: 1.4;
+}
+
+/* REMOVE TEXTO EXTRA */
+.slide p {
+    display: none;
+}
+
+/* =================== INDICADORES =================== */
+.indicators {
+    display: flex;
+    gap: 12px;
+    margin-top: 50px;
+}
+
+.indicators span {
+    width: 30px;
+    height: 5px;
+    border-radius: 6px;
+    cursor: pointer;
+    background: rgba(255,255,255,0.3);
+}
+
+.indicators span.active {
+    background: #738250;
+}
+
+/* =================== RESPONSIVO =================== */
+@media (max-width: 1024px) {
+    .container {
+        flex-direction: column;
+        height: auto;
+    }
+
+    .login-section,
+    .illustration-section {
+        width: 100%;
+        padding: 40px 20px;
+        border-radius: 0;
+    }
+
+    .slider {
+        width: 340px;
+        height: 440px;
+    }
+
+    .slide {
+        width: 340px;
+        gap: 12px;
+    }
+
+    .slide img {
+        max-width: 240px;
+    }
+
+    .slide h2 {
+        font-size: 20px;
+    }
+}
