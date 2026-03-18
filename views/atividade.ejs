@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<title>Atividade</title>
+
+<link rel="stylesheet" href="/css/dashboard.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+/* ================= CONTAINER ================= */
+
+.atividade-container{
+background:#ffffff;
+padding:40px;
+border-radius:24px;
+box-shadow:0 10px 30px rgba(0,0,0,0.06);
+width:100%;
+box-sizing:border-box;
+overflow:hidden;
+}
+
+/* ================= HEADER INFO ================= */
+.box-info{
+background:#ffffff;
+padding:30px 35px;
+border-radius:18px;
+box-shadow:0 8px 20px rgba(0,0,0,0.05);
+
+display:flex;
+justify-content:space-between;
+align-items:center;
+
+border:1px solid #eef2ea;
+}
+
+.box-info h3{
+color:#4c6a2f;
+margin-bottom:10px;
+}
+
+.box-info p{
+margin:6px 0;
+font-size:15px;
+}
+
+/* ================= LAYOUT ================= */
+
+.area-resolucao{
+display:flex;
+gap:40px;
+align-items:center;
+margin-top:20px;
+}
+
+/* ================= QUESTÃO ================= */
+
+.box-questao{
+background:#f7f9f4;
+padding:20px;
+border-radius:20px;
+box-shadow:0 6px 18px rgba(0,0,0,0.05);
+text-align:center;
+width:220px;
+}
+
+.pergunta{
+font-size: 30px;
+font-weight:700;
+color:#3d5b25;
+margin-bottom:10px;
+}
+
+#valor{
+font-size:28px;
+font-weight:700;
+margin:10px 0;
+}
+
+.status{
+margin-top:10px;
+font-size:14px;
+color:#5b6f45;
+}
+
+/* ================= BOTÃO ================= */
+
+.btn-responder{
+margin-top:15px;
+padding:12px 28px;
+background:#6f8f4d;
+color:white;
+border:none;
+border-radius:10px;
+font-size:15px;
+cursor:pointer;
+transition:0.25s;
+font-weight:600;
+}
+
+.btn-responder:hover{
+background:#5a763f;
+transform:translateY(-2px);
+box-shadow:0 6px 12px rgba(0,0,0,0.15);
+}
+/* ================= SOROBAN CARD ================= */
+
+.box-soroban{
+background:#ffffff;
+padding:40px;
+border-radius:22px;
+box-shadow:0 10px 22px rgba(0,0,0,0.06);
+display:flex;
+justify-content:center;
+align-items:center;
+flex:1;
+
+border:1px solid #eef2ea;
+}
+
+/* ================= SOROBAN ================= */
+
+.soroban{
+display:flex;
+gap:35px;
+justify-content:center;
+align-items:flex-start;
+}
+
+/* ================= COLUNA ================= */
+
+.coluna-soroban{
+display:flex;
+flex-direction:column;
+align-items:center;
+gap:8px;
+}
+
+/* ================= BARRA ================= */
+
+.barra{
+width:60px;
+height:6px;
+background:#d2d7df;
+border-radius:4px;
+cursor:pointer;
+}
+
+/* ================= AREAS ================= */
+
+.ceu-area{
+height:60px;
+display:flex;
+align-items:flex-end;
+}
+
+.terra-area{
+height:140px;
+display:flex;
+flex-direction:column;
+justify-content:flex-start;
+}
+
+/* ================= PEÇAS ================= */
+
+.peca{
+width:60px;
+cursor:pointer;
+transition:transform 0.25s ease;
+}
+
+/* efeito hover */
+
+.peca:hover{
+transform:scale(1.05);
+filter:brightness(1.05);
+}
+
+/* ===== CÉU ===== */
+
+/* peça superior */
+
+/* peça superior */
+
+/* peça superior */
+
+/* peça superior */
+
+.ceu{
+transform:translateY(-8px);
+}
+
+.ceu.ativo{
+transform:translateY(6px);
+}
+
+/* peças inferiores */
+
+.terra{
+transform:translateY(0px);
+}
+
+.terra.ativo{
+transform:translateY(-8px);
+}
+
+/* ================= CRONÔMETRO ================= */
+.info-texto{
+flex:1;
+}
+
+.cronometro-box{
+display:flex;
+justify-content:center;
+align-items:center;
+padding:20px;
+border-radius:18px;
+
+margin:0;
+}
+
+.cronometro-circular{
+position:relative;
+width:150px;
+height:150px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+
+.cronometro-circular svg{
+position:absolute;
+transform:rotate(-90deg);
+}
+
+.tempo-centro{
+position:absolute;
+font-size:28px;
+font-weight:500;
+color:#5f7a3f;
+letter-spacing:1px;
+}
+
+/* ================= GRAFICO ================= */
+
+#graficoContainer{
+margin-top:40px;
+padding:30px;
+background:#f7f9f4;
+border-radius:20px;
+box-shadow:0 6px 18px rgba(0,0,0,0.05);
+display:none;
+}
+
+#graficoContainer h3{
+margin-bottom:20px;
+color:#4c6a2f;
+}
+.graficos-linha{
+display:flex;
+gap:40px;
+margin-top:40px;
+}
+
+.grafico-box{
+flex:1;
+}
+#progress{
+filter:drop-shadow(0 0 4px rgba(111,143,77,0.25));
+}
+/* ================= DASHBOARD ================= */
+
+.dashboard{
+width:100%;
+max-width:1400px;
+margin:0 auto;
+padding:20px 30px;
+box-sizing:border-box;
+}
+
+body{
+background:#f4f7f2;
+font-family:"Inter",system-ui;
+}
+
+/* ================= RESPONSIVO ================= */
+
+@media(max-width:1100px){
+
+.area-resolucao{
+flex-direction:column;
+}
+
+.box-questao{
+background:#ffffff;
+padding:25px;
+border-radius:18px;
+box-shadow:0 8px 18px rgba(0,0,0,0.05);
+text-align:center;
+width:230px;
+font-size:18px;
+border-top:5px solid #6f8f4d;
+}
+
+}
+.questao-numero{
+font-size:14px;
+font-weight:600;
+color:#6f8f4d;
+margin-bottom:8px;
+}
+.box-info.finalizado{
+border-left:6px solid #6f8f4d;
+}
+.graficos-grid{
+display:grid;
+grid-template-columns: 1fr 1fr;
+gap:40px;
+margin-top:40px;
+align-items:start;
+}
+
+.grafico-grande{
+grid-column:1 / -1;
+}
+
+.grafico-card{
+background:#ffffff;
+padding:25px;
+border-radius:16px;
+box-shadow:0 6px 16px rgba(0,0,0,0.05);
+}
+canvas{
+max-height:320px;
+}
+
+</style>
+
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+<img src="/img/logosimples.png">
+</div>
+
+<nav class="sidebar-nav">
+
+<a href="/dashboard">
+<img src="/img/home.png">
+</a>
+
+<a href="/alunos">
+<img src="/img/alunos.png">
+</a>
+
+<a href="/progresso">
+<img src="/img/progresso.png">
+</a>
+
+
+<a href="/tutorialsoroban">
+      <img src="/img/sorobantutorial.png" alt="Tutorial">
+      </a>
+
+</nav>
+
+<div class="sidebar-logout">
+<a href="/logout">
+<img src="/img/logout.png">
+</a>
+</div>
+
+</aside>
+
+<!-- CONTEÚDO -->
+
+<main class="dashboard">
+
+<header class="header">
+
+<div class="header-left"></div>
+
+<div class="header-right">
+
+<img
+class="avatar"
+src="<%= user && user.photo ? user.photo : '/img/avatar.png' %>"
+>
+
+</div>
+
+</header>
+
+<!-- ATIVIDADE -->
+
+<section class="atividade-container">
+
+<div class="atividade-layout">
+
+<div class="box-info">
+
+<div class="info-texto">
+
+<h3>Atividade iniciada</h3>
+
+<p><strong>Aluno:</strong> <%= nome %></p>
+<p><strong>Nível:</strong> <%= nivel %></p>
+<p><strong>Questões:</strong> <%= questoes %></p>
+<p><strong>Operações:</strong> <%= operacoes %></p>
+
+</div>
+<div class="barra-progresso">
+<div id="progressoBarra"></div>
+</div>
+
+<div class="cronometro-box">
+
+<div class="cronometro-circular">
+
+<svg width="180" height="180">
+
+<circle
+cx="90"
+cy="90"
+r="80"
+stroke="#e6ebdf"
+stroke-width="6"
+fill="none"
+/>
+
+<circle
+id="progress"
+cx="90"
+cy="90"
+r="80"
+stroke="#6f8f4d"
+stroke-width="6"
+fill="none"
+stroke-linecap="round"
+stroke-dasharray="502"
+stroke-dashoffset="502"
+/>
+
+</svg>
+
+<div class="tempo-centro">
+<span id="tempo">0</span>s
+</div>
+
+</div>
+</div>
+
+</div>
+
+<div class="area-resolucao">
+
+<div class="box-questao">
+
+<div class="questao-numero" id="questaoNumero">
+Questão 1
+</div>
+
+<div class="pergunta" id="pergunta"></div>
+
+<h2>Valor: <span id="valor">0</span></h2>
+
+<button class="btn-responder" onclick="enviarResposta()">
+Enviar resposta
+</button>
+
+<div class="status" id="status">
+Resolva a operação no soroban
+</div>
+
+</div>
+
+<div class="box-soroban">
+
+<div class="soroban">
+
+<!-- COLUNA 1 -->
+<div class="coluna-soroban">
+
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+
+</div>
+
+<!-- COLUNA 2 -->
+<div class="coluna-soroban">
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+</div>
+
+<!-- COLUNA 3 -->
+<div class="coluna-soroban">
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+</div>
+
+<!-- COLUNA 4 -->
+<div class="coluna-soroban">
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+</div>
+
+<!-- COLUNA 5 -->
+<div class="coluna-soroban">
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+</div>
+
+<!-- COLUNA 6 -->
+<div class="coluna-soroban">
+
+<div class="ceu-area">
+<img src="/img/ceu.png" class="peca ceu" onclick="toggleCeu(this)">
+</div>
+
+<div class="barra" onclick="resetarColuna(this)"></div>
+
+<div class="terra-area">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+<img src="/img/terra.png" class="peca terra" onclick="toggleTerra(this)">
+</div>
+
+</div>
+</div>
+</div>
+</div>
+<div id="graficoContainer">
+
+<div class="graficos-grid">
+
+<div class="grafico-card grafico-grande">
+<h3>Resultado da Atividade</h3>
+<canvas id="grafico"></canvas>
+</div>
+
+<div class="grafico-card">
+<h3>Resumo de Desempenho</h3>
+<canvas id="graficoResumo"></canvas>
+</div>
+
+<div class="grafico-card">
+<h3>Dificuldade por Operação</h3>
+<canvas id="graficoErros"></canvas>
+</div>
+
+</div>
+
+</div>
+<script>
+let acertos = 0
+let errosOperacao = {
+Adição:0,
+Subtração:0,
+Multiplicação:0,
+Divisão:0
+}
+
+let tentativasQuestao = 0
+let tentativasTotais = []
+let errosAntesDoAcerto = 0
+
+let analiseDiscalculia = {
+tempoLento:0,
+muitasTentativas:0,
+errosSequenciais:0
+}
+
+
+
+/* ================= DADOS ================= */
+
+const totalQuestoes = parseInt("<%= questoes %>")
+const nivel = "<%= nivel %>"
+let nivelAtual = nivel
+let perguntas = []
+let tempos = []
+
+let indice = 0
+
+let inicioTempo
+let cronometro
+function ajustarNivel(tempoResposta, acertou){
+
+if(acertou){
+
+// acertou muito rápido
+if(tempoResposta < 5){
+
+if(nivelAtual === "Fácil"){
+nivelAtual = "Médio"
+}
+else if(nivelAtual === "Médio"){
+nivelAtual = "Difícil"
+}
+
+}
+
+// acertou mas demorou muito
+if(tempoResposta > 20){
+
+if(nivelAtual === "Difícil"){
+nivelAtual = "Médio"
+}
+else if(nivelAtual === "Médio"){
+nivelAtual = "Fácil"
+}
+
+}
+
+}else{
+
+// muitos erros
+if(tentativasQuestao >= 3){
+
+if(nivelAtual === "Difícil"){
+nivelAtual = "Médio"
+}
+else if(nivelAtual === "Médio"){
+nivelAtual = "Fácil"
+}
+
+}
+
+}
+
+}
+/* ================= GERAR PERGUNTA ================= */
+function gerarPergunta(){
+
+let operacoesDisponiveis = "<%= operacoes %>".split(",")
+
+let op = operacoesDisponiveis[
+Math.floor(Math.random()*operacoesDisponiveis.length)
+].trim()
+
+let pergunta
+let resposta
+
+/* ================= NÍVEL FÁCIL ================= */
+/* operação simples */
+
+if(nivelAtual === "Fácil"){
+
+let n1 = Math.floor(Math.random()*9)+1
+let n2 = Math.floor(Math.random()*9)+1
+
+if(op === "Adição"){
+
+pergunta = n1 + " + " + n2
+resposta = n1 + n2
+
+}
+
+else if(op === "Subtração"){
+
+if(n2 > n1){
+let temp = n1
+n1 = n2
+n2 = temp
+}
+
+pergunta = n1 + " - " + n2
+resposta = n1 - n2
+
+}
+
+else if(op === "Multiplicação"){
+
+pergunta = n1 + " × " + n2
+resposta = n1 * n2
+
+}
+
+else if(op === "Divisão"){
+
+let r = Math.floor(Math.random()*9)+1
+let d = Math.floor(Math.random()*9)+1
+
+n1 = r * d
+n2 = d
+
+pergunta = n1 + " ÷ " + n2
+resposta = r
+
+}
+
+}
+
+/* ================= NÍVEL MÉDIO ================= */
+/* expressão com mesma operação */
+
+else if(nivelAtual === "Médio"){
+
+let n1 = Math.floor(Math.random()*9)+1
+let n2 = Math.floor(Math.random()*9)+1
+let n3 = Math.floor(Math.random()*9)+1
+
+if(op === "Adição"){
+
+pergunta = n1 + " + " + n2 + " + " + n3
+resposta = n1 + n2 + n3
+
+}
+
+else if(op === "Subtração"){
+
+let soma = n2 + n3
+
+if(n1 <= soma){
+n1 = soma + Math.floor(Math.random()*5) + 1
+}
+
+pergunta = n1 + " - " + n2 + " - " + n3
+resposta = n1 - n2 - n3
+
+}
+
+else if(op === "Multiplicação"){
+
+pergunta = n1 + " × " + n2 + " × " + n3
+resposta = n1 * n2 * n3
+
+}
+
+else if(op === "Divisão"){
+
+let r = Math.floor(Math.random()*9)+1
+let d1 = Math.floor(Math.random()*5)+1
+let d2 = Math.floor(Math.random()*3)+1
+
+let n = r * d1 * d2
+
+pergunta = n + " ÷ " + d1 + " ÷ " + d2
+resposta = r
+
+}
+
+}
+
+/* ================= NÍVEL DIFÍCIL ================= */
+/* expressão com operações diferentes e parênteses */
+
+/* ================= NÍVEL DIFÍCIL ================= */
+/* números maiores (até centena) e múltiplas operações */
+
+else if(nivelAtual === "Difícil"){
+
+let n1 = Math.floor(Math.random()*900)+100   // 100 - 999
+let n2 = Math.floor(Math.random()*90)+10     // 10 - 99
+let n3 = Math.floor(Math.random()*9)+1       // 1 - 9
+
+if(op === "Adição"){
+
+pergunta = n1 + " + " + n2 + " + " + n3
+resposta = n1 + n2 + n3
+
+}
+
+else if(op === "Subtração"){
+
+let soma = n2 + n3
+
+if(n1 <= soma){
+n1 = soma + Math.floor(Math.random()*50) + 10
+}
+
+pergunta = n1 + " - " + n2 + " - " + n3
+resposta = n1 - n2 - n3
+
+}
+
+else if(op === "Multiplicação"){
+
+n1 = Math.floor(Math.random()*90)+10
+n2 = Math.floor(Math.random()*9)+1
+n3 = Math.floor(Math.random()*9)+1
+
+pergunta = n1 + " × " + n2 + " × " + n3
+resposta = n1 * n2 * n3
+
+}
+
+else if(op === "Divisão"){
+
+let r = Math.floor(Math.random()*90)+10
+let d1 = Math.floor(Math.random()*9)+1
+let d2 = Math.floor(Math.random()*5)+1
+
+let n = r * d1 * d2
+
+pergunta = n + " ÷ " + d1 + " ÷ " + d2
+resposta = r
+
+}
+
+}
+/* ================= RETORNO ================= */
+
+if(resposta < 0){
+return gerarPergunta()
+}
+
+return{
+pergunta: pergunta,
+resposta: resposta,
+operacao: op
+}
+
+}
+/* ================= MOSTRAR PERGUNTA ================= */
+
+function mostrarPergunta(){
+
+if(indice >= totalQuestoes){
+
+finalizar()
+return
+
+}
+
+let p = gerarPergunta()
+
+perguntas.push(p)
+
+document.getElementById("pergunta").innerText = p.pergunta
+
+document.getElementById("questaoNumero").innerText =
+"Questão " + (indice + 1) + " de " + totalQuestoes
+
+document.getElementById("status").innerText =
+"Resolva a operação no soroban"
+
+resetarSoroban()
+
+iniciarTempo()
+
+}
+/* ================= ENVIAR RESPOSTA ================= */
+
+function enviarResposta(){
+tentativasQuestao++
+clearInterval(cronometro)
+
+let valor = parseInt(document.getElementById("valor").innerText)
+
+let respostaCorreta = perguntas[indice].resposta
+
+let tempoResposta = (Date.now() - inicioTempo)/1000
+
+let acertou = valor === respostaCorreta
+ajustarNivel(tempoResposta, acertou)
+
+tempos.push(tempoResposta)
+
+if(valor === respostaCorreta){
+
+document.getElementById("status").innerText =
+"Resposta correta!"
+
+acertos++
+
+}else{
+
+document.getElementById("status").innerText =
+"Resposta incorreta! Resposta correta: " + respostaCorreta
+
+let operacao = perguntas[indice].operacao
+
+if(errosOperacao[operacao] !== undefined){
+errosOperacao[operacao]++
+}
+
+}
+
+indice++
+
+setTimeout(()=>{
+
+mostrarPergunta()
+
+},1500)
+
+}
+
+/* ================= RESETAR SOROBAN ================= */
+
+function resetarSoroban(){
+
+document.querySelectorAll(".peca").forEach(p=>{
+p.classList.remove("ativo")
+p.style.transform="translateY(0px)"
+})
+
+document.getElementById("valor").innerText = 0
+
+}
+/* ================= CRONOMETRO ================= */
+function iniciarTempo(){
+
+inicioTempo = Date.now()
+
+let t = 0
+let tempoMax = 60
+
+const progress = document.getElementById("progress")
+
+const circumference = 2 * Math.PI * 80
+
+progress.style.strokeDasharray = circumference
+
+cronometro = setInterval(()=>{
+
+t++
+
+document.getElementById("tempo").innerText = t
+
+let progressValue = circumference - (t/tempoMax)*circumference
+
+progress.style.strokeDashoffset = progressValue
+
+if(t >= tempoMax){
+clearInterval(cronometro)
+}
+
+},1000)
+
+}
+
+function toggleCeu(el){
+
+if(el.classList.contains("ativo")){
+
+el.classList.remove("ativo")
+el.style.transform="translateY(0px)"
+
+}else{
+
+el.classList.add("ativo")
+el.style.transform="translateY(6px)"
+
+}
+
+calcularSoroban()
+
+}
+
+function toggleTerra(el){
+
+let coluna = el.closest(".coluna-soroban")
+let terras = Array.from(coluna.querySelectorAll(".terra"))
+let index = terras.indexOf(el)
+
+let ativas = terras.filter(t=>t.classList.contains("ativo")).length
+
+if(index >= ativas){
+
+for(let i=0;i<=index;i++){
+
+setTimeout(()=>{
+
+terras[i].classList.add("ativo")
+terras[i].style.transform="translateY(-6px)"
+
+if(i === index){
+calcularSoroban()
+}
+
+}, i*40)
+
+}
+
+}else{
+
+for(let i=index;i<terras.length;i++){
+
+setTimeout(()=>{
+
+terras[i].classList.remove("ativo")
+terras[i].style.transform="translateY(0px)"
+
+if(i === terras.length-1){
+calcularSoroban()
+}
+
+}, (i-index)*40)
+
+}
+
+}
+
+} 
+
+function calcularSoroban(){
+
+let colunas = document.querySelectorAll(".coluna-soroban")
+
+let total = 0
+
+colunas.forEach((coluna,index)=>{
+
+let valorColuna = 0
+
+let ceu = coluna.querySelector(".ceu")
+
+if(ceu.classList.contains("ativo")){
+valorColuna += 5
+}
+
+let terras = coluna.querySelectorAll(".terra")
+
+terras.forEach(t=>{
+if(t.classList.contains("ativo")){
+valorColuna += 1
+}
+})
+
+let multiplicador = Math.pow(10,(colunas.length - index - 1))
+
+total += valorColuna * multiplicador
+
+})
+
+document.getElementById("valor").innerText = total
+
+}
+/* ================= GRAFICO ================= */
+
+function gerarGrafico(){
+
+/* ===== GRÁFICO 1 (BARRAS) ===== */
+
+const ctx = document.getElementById("grafico")
+
+new Chart(ctx,{
+type:"bar",
+data:{
+labels:tempos.map((t,i)=>"Questão "+(i+1)),
+datasets:[{
+label:"Tempo de resposta (s)",
+data:tempos
+}]
+}
+})
+
+
+/* ===== CALCULAR MÉTRICAS ===== */
+
+let tempoTotal = tempos.reduce((a,b)=>a+b,0)
+let tempoMedio = tempoTotal / tempos.length
+
+
+/* ===== GRÁFICO 2 (LINHA) ===== */
+
+const ctx2 = document.getElementById("graficoResumo")
+
+new Chart(ctx2,{
+type:"line",
+data:{
+labels:["Tempo médio","Tempo total","Acertos"],
+datasets:[{
+label:"Resumo da atividade",
+data:[tempoMedio, tempoTotal, acertos],
+tension:0.3,
+fill:false
+}]
+},
+options:{
+scales:{
+y:{beginAtZero:true}
+}
+}
+})
+
+
+/* ===== GRÁFICO 3 (ERROS POR OPERAÇÃO) ===== */
+
+const ctx3 = document.getElementById("graficoErros")
+
+new Chart(ctx3,{
+type:"pie",
+
+data:{
+labels:Object.keys(errosOperacao),
+
+datasets:[{
+label:"Quantidade de erros",
+data:Object.values(errosOperacao)
+}]
+},
+
+options:{
+plugins:{
+title:{
+display:true,
+text:"Operações com maior dificuldade"
+},
+legend:{
+position:"bottom"
+}
+}
+}
+
+})
+
+}
+function resetarColuna(barra){
+
+let coluna = barra.closest(".coluna-soroban")
+
+coluna.querySelectorAll(".peca").forEach(p=>{
+
+p.classList.remove("ativo")
+p.style.transform="translateY(0px)"
+
+})
+
+calcularSoroban()
+
+}
+function finalizar(){
+
+clearInterval(cronometro)
+/* ATIVA MODO FINALIZADO */
+document.querySelector(".box-info").classList.add("finalizado")
+// esconder cronômetro
+document.querySelector(".cronometro-box").style.display = "none"
+// esconder área de resolução inteira
+document.querySelector(".area-resolucao").style.display = "none"
+
+// mostrar gráfico
+document.getElementById("graficoContainer").style.display = "block"
+
+// mudar título do box
+document.querySelector(".box-info h3").innerText = "Atividade finalizada"
+salvarAtividade()
+gerarGrafico()
+
+}
+/* ================= INICIAR ================= */
+
+function salvarAtividade(){
+
+let tempoTotal = tempos.reduce((a,b)=>a+b,0)
+let tempoMedio = tempoTotal / tempos.length
+
+let atividade = {
+
+aluno: "<%= nome %>",
+nivel: nivel,
+questoes: totalQuestoes,
+
+acertos: acertos,
+tempos: tempos,
+
+tempoTotal: tempoTotal,
+tempoMedio: tempoMedio,
+
+errosOperacao: errosOperacao,
+
+data: new Date().toLocaleString()
+
+}
+
+let historico = JSON.parse(localStorage.getItem("historicoAtividades")) || []
+
+historico.push(atividade)
+
+localStorage.setItem("historicoAtividades", JSON.stringify(historico))
+
+}
+
+mostrarPergunta()
+
+</script>
+
+</body>
+</html>

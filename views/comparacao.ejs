@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+
+<meta charset="UTF-8">
+<title>Comparação Antes / Depois</title>
+
+<link rel="stylesheet" href="/css/dashboard.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+.filtros{
+display:flex;
+gap:15px;
+margin-bottom:20px;
+}
+
+.filtros input{
+padding:12px;
+border-radius:10px;
+border:1px solid #ccc;
+}
+
+.comparacao-area{
+background:white;
+padding:30px;
+border-radius:20px;
+box-shadow:0 4px 15px rgba(0,0,0,0.05);
+}
+
+.grafico-box{
+margin-top:30px;
+}
+
+canvas{
+max-height:350px;
+}
+
+</style>
+
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+<img src="/img/logosimples.png">
+</div>
+
+<nav class="sidebar-nav">
+
+<a href="/dashboard">
+<img src="/img/home.png">
+</a>
+
+<a href="/alunos">
+<img src="/img/alunos.png">
+</a>
+
+<a href="/progresso">
+<img src="/img/progresso.png">
+</a>
+
+<a href="/tutorialsoroban">
+<img src="/img/sorobantutorial.png">
+</a>
+
+</nav>
+
+<div class="sidebar-logout">
+<a href="/logout">
+<img src="/img/logout.png">
+</a>
+</div>
+
+</aside>
+
+
+<!-- CONTEÚDO -->
+<main class="dashboard">
+
+<header class="header">
+
+<div class="header-left">
+<h1>Comparação de desempenho</h1>
+</div>
+
+<div class="header-right">
+
+<img
+class="avatar"
+src="<%= user && user.photo ? user.photo : '/img/avatar.png' %>"
+>
+
+</div>
+
+</header>
+
+
+<section class="section">
+
+<div class="comparacao-area">
+
+<h3>Comparação antes / depois</h3>
+
+<div class="filtros">
+
+<input id="filtroAluno" placeholder="Filtrar por aluno">
+<input id="filtroTurma" placeholder="Filtrar por turma">
+
+</div>
+
+<div id="resultadoComparacao">
+<p>Digite um aluno ou turma para visualizar o progresso.</p>
+</div>
+
+<div class="grafico-box">
+<canvas id="graficoComparacao"></canvas>
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+
+<script>
+
+const filtroAluno = document.getElementById("filtroAluno")
+const filtroTurma = document.getElementById("filtroTurma")
+const resultado = document.getElementById("resultadoComparacao")
+
+let chart = null
+
+filtroAluno.addEventListener("input", atualizar)
+filtroTurma.addEventListener("input", atualizar)
+
+function atualizar(){
+
+const alunoFiltro = filtroAluno.value.toLowerCase()
+const turmaFiltro = filtroTurma.value.toLowerCase()
+
+let alunos = JSON.parse(localStorage.getItem("alunos")) || []
+let historico = JSON.parse(localStorage.getItem("historicoAtividades")) || []
+
+let filtrados = alunos.filter(a => {
+
+return (
+(!alunoFiltro || a.nome.toLowerCase().includes(alunoFiltro)) &&
+(!turmaFiltro || a.turma.toLowerCase().includes(turmaFiltro))
+)
+
+})
+
+resultado.innerHTML = ""
+
+if(filtrados.length === 0){
+
+resultado.innerHTML = "<p>Nenhum aluno encontrado.</p>"
+return
+
+}
+
+filtrados.forEach(a => {
+
+const div = document.createElement("div")
+
+div.innerHTML = "<strong>"+a.nome+"</strong> — "+a.turma
+
+resultado.appendChild(div)
+
+})
+
+
+/* FILTRAR HISTÓRICO */
+
+let atividadesFiltradas = historico.filter(a => {
+
+return (!alunoFiltro || a.aluno.toLowerCase().includes(alunoFiltro))
+
+})
+
+
+if(atividadesFiltradas.length === 0){
+
+resultado.innerHTML += "<p>Nenhuma atividade registrada.</p>"
+return
+
+}
+
+
+/* PREPARAR DADOS */
+
+let labels = atividadesFiltradas.map((a,i)=>"Atividade "+(i+1))
+let acertos = atividadesFiltradas.map(a=>a.acertos)
+let tempoMedio = atividadesFiltradas.map(a=>a.tempoMedio)
+
+
+/* CRIAR GRÁFICO */
+
+const ctx = document.getElementById("graficoComparacao")
+
+if(chart){
+chart.destroy()
+}
+
+chart = new Chart(ctx,{
+
+type:"line",
+
+data:{
+
+labels: labels,
+
+datasets:[
+
+{
+label:"Acertos",
+data: acertos,
+tension:0.3
+},
+
+{
+label:"Tempo médio (segundos)",
+data: tempoMedio,
+tension:0.3
+}
+
+]
+
+},
+
+options:{
+
+responsive:true,
+
+plugins:{
+title:{
+display:true,
+text:"Evolução de desempenho nas atividades"
+}
+},
+
+scales:{
+y:{
+beginAtZero:true
+}
+}
+
+}
+
+})
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1679 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<title>Alunos</title>
+
+<link rel="stylesheet" href="/css/dashboard.css">
+
+<style>
+
+body{
+background:#f4f7f2;
+font-family:"Inter",system-ui;
+}
+
+.alunos-container{
+background:#ffffff;
+padding:40px;
+border-radius:22px;
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+margin-top:20px;
+}
+
+.alunos-topo{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.alunos-topo h2{
+color:#4c6a2f;
+}
+
+.btn-adicionar{
+background:#6f8f4d;
+color:white;
+border:none;
+padding:12px 24px;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+}
+
+.busca-box{
+margin-bottom:25px;
+}
+
+.busca-box input{
+width:100%;
+padding:12px 15px;
+border-radius:10px;
+border:1px solid #dfe5d6;
+font-size:14px;
+}
+
+.tabela-alunos{
+width:100%;
+border-collapse:collapse;
+}
+
+.tabela-alunos th{
+text-align:left;
+padding:14px;
+background:#f7f9f4;
+color:#4c6a2f;
+}
+
+.tabela-alunos td{
+padding:14px;
+border-bottom:1px solid #eef2ea;
+}
+
+.btn-acao{
+padding:6px 12px;
+border:none;
+border-radius:6px;
+cursor:pointer;
+font-size:13px;
+}
+
+.btn-editar{
+background:#6f8f4d;
+color:white;
+}
+
+.btn-remover{
+background:#e35d5d;
+color:white;
+}
+
+/* TURMAS */
+
+.turmas-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+gap:20px;
+margin-top:20px;
+}
+
+.card-turma{
+background:#f7f9f4;
+border-radius:14px;
+padding:20px;
+border:1px solid #e3ead8;
+}
+
+.card-turma h4{
+color:#4c6a2f;
+margin-bottom:10px;
+}
+
+.card-turma button{
+margin-top:12px;
+width:100%;
+padding:10px 14px;
+
+border:none;
+border-radius:16px;
+
+font-size:14px;
+font-weight:600;
+
+cursor:pointer;
+
+background:linear-gradient(135deg,#c8d69b,#a9be6f);
+color:#3e5e2d;
+
+transition:all .25s ease;
+}
+
+.card-turma button:hover{
+transform:translateY(-2px);
+box-shadow:0 6px 15px rgba(150,170,90,0.35);
+background:linear-gradient(135deg,#d6e3aa,#b7ce7c);
+}
+
+/* MODAL */
+
+.modal{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background: rgba(50,60,30,0.35);
+backdrop-filter: blur(4px);
+
+display:none;
+
+align-items:center;
+justify-content:center;
+
+padding:40px 0;
+}
+
+.modal-content{
+background:#f6f8f2;
+padding:35px;
+padding-right:40px; /* mais espaço para a scrollbar */
+
+border-radius:26px;
+background-clip:padding-box;
+
+width:90%;
+max-width:900px;
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,0.12);
+
+max-height:85vh;
+overflow-y:auto;
+
+animation:aparecer .25s ease;
+}
+.modal-content h3,
+.modal-content h4,
+.modal-content hr{
+grid-column:1 / -1;
+}
+.modal-content::-webkit-scrollbar{
+width:10px;
+}
+
+.modal-content::-webkit-scrollbar-track{
+margin:10px 0; /* afasta do canto arredondado */
+}
+
+.modal-content::-webkit-scrollbar-track{
+background:transparent;
+}
+
+.modal-content::-webkit-scrollbar-thumb{
+background:#c8d69b;
+border-radius:10px;
+}
+.modal-content textarea{
+width:100%;
+padding:14px;
+border-radius:14px;
+border:1px solid #dfe5d6;
+background:#f7f9f4;
+resize:none;
+}
+
+.modal-content h3{
+margin-top:0;
+color: #3e5e2d;
+}
+
+.modal-content > div > label{
+display:block;
+font-size:13px;
+font-weight:500;
+margin-bottom:6px;
+color:#4c6a2f;
+}
+
+.modal-aluno-content .radio-group{
+display:grid;
+grid-template-columns:1fr 1fr 1fr;
+gap:12px;
+margin-top:6px;
+}
+
+.modal-content .radio-group{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:12px;
+}
+
+.modal-aluno-content .radio-group label{
+display:flex;
+align-items:center;
+gap:8px;
+
+background:#f7f9f4;
+padding:12px 14px;
+
+border-radius:12px;
+border:1px solid #e3ead8;
+
+font-size:14px;
+cursor:pointer;
+
+transition:.2s;
+}
+
+.modal-aluno-content .radio-group label:hover{
+background:#eef3e5;
+}
+
+
+.radio-group label{
+display:flex;
+align-items:center;
+justify-content:center;
+gap:8px;
+width:100%;
+
+background:#f7f9f4;
+padding:8px 12px;
+
+border-radius:10px;
+border:1px solid #e3ead8;
+
+cursor:pointer;
+font-size:13px;
+margin-bottom:0;
+}
+
+.radio-group label:hover{
+background:#eef3e5;
+}
+
+.radio-group input{
+margin:0;
+}
+
+.modal-aluno-content .checkbox-group{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+margin-top:10px;
+}
+
+.modal-aluno-content .checkbox-group label{
+display:grid;
+grid-template-columns:22px 1fr;
+align-items:center;
+gap:12px;
+
+background:#ffffff;
+padding:16px 18px;
+
+border-radius:14px;
+border:1px solid #e3ead8;
+
+font-size:14px;
+color:#4c6a2f;
+
+cursor:pointer;
+transition:.2s;
+}
+
+
+.modal-aluno-content .checkbox-group label:hover{
+background:#f0f5ea;
+}
+
+.checkbox-group label{
+display:grid;
+grid-template-columns:22px 1fr;
+align-items:center;
+gap:12px;
+
+background:#ffffff;
+padding:16px 18px;
+
+border-radius:14px;
+border:1px solid #e3ead8;
+
+font-size:14px;
+color:#4c6a2f;
+
+cursor:pointer;
+transition:.2s;
+}
+.modal-content .checkbox-group{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:16px;
+margin-top:10px;
+}
+.checkbox-group label:hover{
+background:#f0f5ea;
+}
+
+.checkbox-group input{
+margin:0;
+}
+
+.modal-content input,
+.modal-content textarea,
+.modal-content select{
+text-transform: uppercase;
+
+
+width:100%;
+padding:14px 16px;
+
+border-radius:16px;
+border:1px solid #d6dbc4;
+
+background:#eef1e6;
+
+font-size:14px;
+color:#3e5e2d;
+
+outline:none;
+
+transition: border 0.25s ease,
+            background 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.15s ease;
+}
+
+.modal-content input:focus,
+.modal-content textarea:focus,
+.modal-content select:focus{
+
+background:#ffffff;
+border-color:#b7c388;
+
+box-shadow:0 4px 10px rgba(120,140,70,0.15);
+
+transform:translateY(-1px);
+
+}
+.operacoes-grid{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:10px;
+margin-top:8px;
+}
+
+.operacao-item{
+display:flex;
+align-items:center;
+gap:8px;
+
+background:#f7f9f4;
+padding:10px 12px;
+
+border-radius:10px;
+border:1px solid #e3ead8;
+
+font-size:13px;
+color:#4c6a2f;
+
+cursor:pointer;
+transition:.2s;
+}
+
+.operacao-item:hover{
+background:#eef3e5;
+}
+
+#saveBtn{
+background: linear-gradient(135deg, #c8d69b, #a9be6f);
+  color: #3e5e2d;
+}
+
+#saveBtn:hover{
+transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(150,170,90,0.35);
+}
+.alunos-grid{
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+gap:20px;
+margin-top:20px;
+}
+
+.card-aluno{
+background:#f7f9f4;
+border-radius:20px;
+padding:20px;
+border:1px solid #e3ead8;
+transition:.25s;
+}
+
+.card-aluno:hover{
+transform:translateY(-4px);
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+}
+
+.card-aluno h4{
+margin:0;
+color:#4c6a2f;
+font-size:18px;
+}
+
+.card-aluno p{
+margin:6px 0;
+color:#6b7d5a;
+font-size:14px;
+}
+
+.card-acoes{
+display:flex;
+gap:8px;
+margin-top:12px;
+}
+
+.card-acoes button{
+flex:1;
+border:none;
+padding:8px;
+border-radius:10px;
+font-size:13px;
+cursor:pointer;
+}
+
+.btn-editar{
+
+background: linear-gradient(135deg, #c8d69b, #a9be6f);
+  color: #3e5e2d;
+  border-radius: 22px;
+}
+.btn-editar:hover{
+transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(150,170,90,0.35);
+}
+
+.btn-remover{
+ background: #dfe5d3;
+  color: #5c6f42;
+  border-radius: 22px;
+}
+.btn-remover:hover{
+ background: #d1d9bf;
+}
+#cancelBtn {
+  background: #dfe5d3;
+  color: #5c6f42;
+  border-radius: 16px;
+}
+
+#cancelBtn:hover {
+  background: #d1d9bf;
+ 
+}
+.full{
+grid-column:1 / -1;
+}
+.modal-content h4{
+margin-top:10px;
+margin-bottom:5px;
+font-size:15px;
+font-weight:600;
+color:#4c6a2f;
+}
+
+/* blocos das seções */
+
+.modal-content hr{
+border:none;
+height:1px;
+background:#e3ead8;
+margin:10px 0 5px 0;
+}
+
+.modal-content > div{
+background:#ffffff;
+padding:16px;
+border-radius:14px;
+border:1px solid #e3ead8;
+} 
+
+
+.modal-content button{
+padding:10px 18px;
+border-radius:10px;
+border:none;
+font-weight:600;
+cursor:pointer;
+}
+
+.modal-content button:first-child{
+background:#e5e9df;
+color:#4c6a2f;
+}
+
+#saveBtn{
+ background: linear-gradient(135deg, #c8d69b, #a9be6f);
+  color: #3e5e2d;
+  border-radius: 22px;
+}
+
+#saveBtn:hover{
+transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(150,170,90,0.35);
+}
+
+.toast-sucesso{
+position: fixed;
+bottom: 30px;
+right: 30px;
+
+background: #6f8f4a;
+color: white;
+
+padding: 14px 22px;
+border-radius: 12px;
+
+font-size: 14px;
+font-weight: 500;
+
+box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+
+opacity: 0;
+transform: translateY(20px);
+
+transition: opacity .35s ease, transform .35s ease;
+
+z-index: 9999;
+}
+
+.toast-sucesso.show{
+opacity:1;
+transform: translateY(0);
+}
+.btn-adicionar{
+    background: linear-gradient(135deg, #c8d69b, #a9be6f);
+  color: #3e5e2d;
+  border-radius: 22px;
+}
+
+.hidden{
+display:none;
+}
+
+.modal-aluno-content{
+
+background:#f6f8f2;
+padding:28px;
+align-items:start; /* ⭐ ISSO RESOLVE */
+border-radius:26px;
+
+width:90%;
+max-width:900px;
+
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+
+box-shadow:0 10px 30px rgba(0,0,0,0.12);
+
+max-height:85vh;
+overflow-y:auto;
+
+animation:aparecer .25s ease;
+
+}
+.modal-aluno-content h3,
+.modal-aluno-content h4{
+grid-column:1 / -1;
+}
+
+.modal-buttons{
+grid-column:1 / -1;
+display:flex;
+gap:10px;
+justify-content:flex-end;
+}
+
+.modal-buttons button{
+padding:10px 18px;
+border-radius:10px;
+border:none;
+font-weight:600;
+cursor:pointer;
+}
+
+
+.modal-buttons button{
+padding:10px 18px;
+border:none;
+border-radius:16px;
+font-weight:600;
+cursor:pointer;
+}
+
+.modal-aluno-content h3{
+text-align:center;
+color:#4c6a2f;
+margin-bottom:10px;
+font-size:22px;   /* tamanho maior */
+font-weight:700; 
+} 
+
+.modal-aluno-content input{
+
+
+width:100%;
+padding:14px 16px;
+
+border-radius:16px;
+border:1px solid #d6dbc4;
+
+background:#eef1e6;
+
+font-size:14px;
+color:#3e5e2d;
+
+outline:none;
+
+transition: border 0.25s ease,
+            background 0.25s ease,
+            box-shadow 0.25s ease,
+            transform 0.15s ease;
+
+}
+
+.modal-aluno-content h3{
+text-align:center;
+color:#4c6a2f;
+margin-bottom:15px;
+}
+
+.turma-select{
+position:relative;
+z-index:50;
+}
+
+.turma-topo{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:10px;
+}
+
+.contador-alunos{
+font-size:13px;
+font-weight:600;
+color:#6b7d5a;
+background:#eef3e5;
+padding:4px 10px;
+border-radius:10px;
+}
+
+.turma-botoes{
+display:flex;
+gap:8px;
+margin-top:10px;
+}
+
+.btn-excluir{
+background:#dfe5d3;
+color:#5c6f42;
+border-radius:16px;
+}
+
+.btn-excluir:hover{
+background:#d1d9bf;
+}
+
+.toast-confirmacao{
+position:fixed;
+bottom:30px;
+right:30px;
+
+background:#ffffff;
+color:#3e5e2d;
+
+padding:18px 22px;
+border-radius:14px;
+
+box-shadow:0 10px 25px rgba(0,0,0,0.15);
+
+display:flex;
+flex-direction:column;
+gap:12px;
+
+opacity:0;
+transform:translateY(20px);
+transition:.3s;
+
+z-index:9999;
+}
+
+.toast-confirmacao.show{
+opacity:1;
+transform:translateY(0);
+}
+
+.toast-botoes{
+display:flex;
+gap:10px;
+justify-content:flex-end;
+}
+
+.toast-botoes button{
+border:none;
+padding:8px 14px;
+border-radius:10px;
+cursor:pointer;
+font-weight:600;
+}
+
+.toast-botoes button:first-child{
+background:#e35d5d;
+color:white;
+}
+
+.toast-botoes button:last-child{
+background:#dfe5d3;
+color:#5c6f42;
+}
+
+.card-turma .btn-editar-turma{
+
+background:#dfe5d3;
+color:#5c6f42;
+
+}
+
+.modal-aluno-content::-webkit-scrollbar{
+width:10px;
+}
+
+.modal-aluno-content::-webkit-scrollbar-track{
+margin:10px 0;
+background:transparent;
+}
+
+.modal-aluno-content::-webkit-scrollbar-thumb{
+background:#c8d69b;
+border-radius:10px;
+}
+
+.modal-aluno-content textarea{
+width:100%;
+padding:14px;
+border-radius:14px;
+border:1px solid #dfe5d6;
+background:#f7f9f4;
+resize:none;
+}
+
+.modal-buttons{
+grid-column:1 / -1;
+display:flex;
+gap:10px;
+justify-content:flex-end;
+}
+
+.modal-aluno-content > div{
+background:#ffffff;
+padding:8px 12px;
+border-radius:14px;
+border:1px solid #e3ead8;
+}
+
+.modal-aluno-content h4{
+margin-top:10px;
+margin-bottom:5px;
+font-size:15px;
+font-weight:600;
+color:#4c6a2f;
+}
+
+.modal-aluno-content hr{
+border:none;
+height:1px;
+background:#e3ead8;
+margin:10px 0;
+}
+
+#idadeAluno{
+height:40px;
+padding:8px 12px;
+}
+
+#observacoesAluno{
+height:160px;
+resize:none;
+}
+
+
+
+</style>
+
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+<img src="/img/logosimples.png">
+</div>
+
+<nav class="sidebar-nav">
+
+<a href="/dashboard"><img src="/img/home.png"></a>
+<a href="/alunos"><img src="/img/alunos.png"></a>
+<a href="/progresso"><img src="/img/progresso.png"></a>
+<a href="/tutorialsoroban"><img src="/img/sorobantutorial.png"></a>
+
+</nav>
+
+<div class="sidebar-logout">
+<a href="/logout"><img src="/img/logout.png"></a>
+</div>
+
+</aside>
+
+<!-- CONTEÚDO -->
+
+<main class="dashboard">
+
+<header class="header">
+<div class="header-left"></div>
+<div class="header-right">
+<img class="avatar"
+src="<%= user && user.photo ? user.photo : '/img/avatar.png' %>">
+</div>
+</header>
+
+<!-- ALUNOS -->
+
+<section class="alunos-container">
+
+<div class="alunos-topo">
+<h2>Alunos adcionados recentemente</h2>
+<button id="btn-adicionar" class="btn-adicionar">+ Adicionar Aluno</button>
+</div>
+
+<div class="busca-box">
+<input type="text" placeholder="Buscar aluno..." id="buscaAluno" onkeyup="filtrarAlunos()">
+</div>
+
+<div id="listaAlunos" class="alunos-grid"></div>
+
+</section>
+
+<!-- TURMAS -->
+
+<section class="alunos-container">
+
+<h2>Turmas</h2>
+
+<div id="listaTurmas" class="turmas-grid"></div>
+
+</section>
+
+</main>
+
+</div>
+
+<!-- MODAL EDITAR TURMA -->
+
+<div id="modalTurma" class="modal">
+
+<div class="modal-content">
+
+<h3>Editar Turma</h3>
+
+<h4>1. Informações básicas da turma</h4>
+
+
+
+<div>
+<label>Ano/Série escolar</label>
+<input type="text" id="serieTurma">
+</div>
+
+<div>
+<label>Nível de ensino</label>
+<div class="radio-group">
+<label><input type="radio" name="nivelEnsino" value="fundamental1"> Fundamental I</label>
+<label><input type="radio" name="nivelEnsino" value="fundamental2"> Fundamental II</label>
+</div>
+</div>
+
+<div>
+<label>Turno</label>
+<div class="radio-group">
+<label><input type="radio" name="turno" value="manha"> Manhã</label>
+<label><input type="radio" name="turno" value="tarde"> Tarde</label>
+</div>
+</div>
+
+<div class="full">
+<label>Professor(es) responsável(is)</label>
+<input type="text" id="professor">
+</div>
+
+<hr>
+
+<h4>2. Perfil pedagógico da turma</h4>
+
+<div class="full">
+<label>Nível médio de desempenho em matemática</label>
+<div class="radio-group">
+<label><input type="radio" name="nivelMatematica" value="iniciante"> Iniciante</label>
+<label><input type="radio" name="nivelMatematica" value="desenvolvimento"> Em desenvolvimento</label>
+<label><input type="radio" name="nivelMatematica" value="adequado"> Adequado à série</label>
+</div>
+</div>
+
+<div>
+<label>Conteúdos trabalhados</label>
+<textarea id="conteudos" rows="3"></textarea>
+</div>
+
+<div style="grid-column:1 / -1;">
+<label>Principais dificuldades observadas na turma</label>
+
+<div class="checkbox-group">
+
+<label>
+<input type="checkbox" value="reconhecer">
+Dificuldade em reconhecer números
+</label>
+
+<label>
+<input type="checkbox" value="sequencias">
+Dificuldade em sequências numéricas
+</label>
+
+<label>
+<input type="checkbox" value="calculos">
+Dificuldade em cálculos mentais
+</label>
+
+<label>
+<input type="checkbox" value="interpretar">
+Dificuldades em interpretar problemas
+</label>
+
+</div>
+</div>
+
+<div style="grid-column:1 / -1; display:flex; gap:10px; justify-content:flex-end;">
+<button id="cancelBtn" onclick="fecharModal()">Cancelar</button>
+<button id="saveBtn" onclick="salvarTurma()">Salvar</button>
+</div> 
+
+</div>
+</div>
+
+<script>
+    
+document.addEventListener("DOMContentLoaded",()=>{
+
+const nome = document.getElementById("nomeAluno")
+const turma = document.getElementById("turmaAluno")
+
+if(nome){
+nome.addEventListener("input",function(){
+this.value = this.value.toUpperCase()
+})
+}
+
+if(turma){
+turma.addEventListener("input",function(){
+this.value = this.value.toUpperCase()
+filtrarTurmas()
+})
+}
+
+})
+
+let turmaAtual=""
+
+document.addEventListener("DOMContentLoaded",()=>{
+
+const container = document.getElementById("listaAlunos")
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+container.innerHTML = ""
+
+alunos.forEach((aluno,index)=>{
+
+const card = document.createElement("div")
+
+card.classList.add("card-aluno")
+
+card.innerHTML = `
+<h4>${aluno.nome}</h4>
+<p>Turma: ${aluno.turma}</p>
+<p>Idade: -</p>
+
+<div class="card-acoes">
+<button class="btn-editar" onclick="editarAluno(${index})">Editar</button>
+
+<button class="btn-remover" onclick="excluirAluno(${index})">Remover</button>
+
+</div>
+`
+
+container.appendChild(card)
+
+})
+
+carregarTurmas()
+renderizarTurmas()
+
+})
+function carregarTurmas(){
+
+const datalist = document.getElementById("listaTurmasDatalist")
+
+if(!datalist) return
+
+datalist.innerHTML=""
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+// extrai turmas dos alunos
+const turmas = [...new Set(alunos.map(a => a.turma))]
+
+const turmasUnicas = [...new Set(turmas.map(t => String(t).toUpperCase()))]
+
+turmasUnicas.forEach(turma=>{
+
+const option = document.createElement("option")
+option.value = turma
+
+datalist.appendChild(option)
+
+})
+
+}
+
+function renderizarTurmas(){
+
+const container = document.getElementById("listaTurmas")
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+// gerar turmas automaticamente
+const turmas = [...new Set(alunos.map(a => a.turma))]
+
+container.innerHTML = ""
+
+turmas.forEach(turma => {
+
+const qtdAlunos = alunos.filter(a => a.turma === turma).length
+
+const card = document.createElement("div")
+card.classList.add("card-turma")
+
+card.innerHTML = `
+<div class="turma-topo">
+<h4>${turma}</h4>
+<span class="contador-alunos">${qtdAlunos} alunos</span>
+</div>
+
+<div class="turma-botoes">
+<button class="btn-editar-turma" onclick="editarTurma('${turma}')">Editar</button>
+<button class="btn-excluir" onclick="excluirTurma('${turma}')">Excluir</button>
+</div>
+`
+
+card.querySelector("h4").onclick = () => mostrarAlunosDaTurma(turma)
+card.querySelector(".contador-alunos").onclick = () => mostrarAlunosDaTurma(turma)
+
+container.appendChild(card)
+
+})
+
+}
+
+function mostrarAlunosDaTurma(nomeTurma){
+
+const container = document.getElementById("listaAlunos")
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+const filtrados = alunos.filter(a => a.turma === nomeTurma)
+
+container.innerHTML = ""
+
+if(filtrados.length === 0){
+container.innerHTML = "<p>Nenhum aluno nesta turma.</p>"
+return
+}
+
+filtrados.forEach((aluno,index)=>{
+
+const card = document.createElement("div")
+
+card.classList.add("card-aluno")
+
+card.innerHTML = `
+<h4>${aluno.nome}</h4>
+<p>Turma: ${aluno.turma}</p>
+<p>Idade: -</p>
+
+<div class="card-acoes">
+<button class="btn-editar" onclick="editarAluno(${index})">Editar</button>
+<button class="btn-remover" onclick="excluirAluno(${index})">Remover</button>
+</div>
+`
+
+
+container.appendChild(card)
+
+})
+
+}
+let alunoEditando = null
+
+let alunoParaExcluir = null;
+let turmaParaExcluir = null;
+
+function excluirTurma(nomeTurma){
+
+  turmaParaExcluir = nomeTurma;
+  alunoParaExcluir = null;
+
+  document.getElementById("textoConfirmacao").innerText =
+  "Tem certeza que deseja excluir esta turma?";
+
+  const toast = document.getElementById("toast-confirmacao");
+
+  if(toast){
+    toast.classList.add("show");
+  }
+
+}
+
+function confirmarExclusao(){
+
+  if(turmaParaExcluir !== null){
+
+    let turmas = JSON.parse(localStorage.getItem("turmas")) || [];
+
+    turmas = turmas.filter(t => t !== turmaParaExcluir);
+
+    localStorage.setItem("turmas", JSON.stringify(turmas));
+
+    let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+    alunos = alunos.filter(a => a.turma !== turmaParaExcluir);
+
+    localStorage.setItem("alunos", JSON.stringify(alunos));
+
+    turmaParaExcluir = null;
+
+    renderizarTurmas();
+
+  }
+
+  if(alunoParaExcluir !== null){
+
+    let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+    alunos.splice(alunoParaExcluir,1);
+
+    localStorage.setItem("alunos",JSON.stringify(alunos));
+
+    alunoParaExcluir = null;
+
+    location.reload();
+
+  }
+
+  document.getElementById("toast-confirmacao").classList.remove("show");
+
+}
+
+
+function cancelarExclusao(){
+
+  document.getElementById("toast-confirmacao").classList.remove("show");
+
+  turmaParaExcluir = null;
+
+}
+function editarTurma(nome){
+
+turmaAtual=nome
+
+document.getElementById("modalTurma").style.display="flex"
+
+}
+
+function fecharModal(){
+
+document.getElementById("modalTurma").style.display="none"
+
+}
+
+function salvarTurma(){
+
+let serie = document.getElementById("serieTurma").value
+
+let nivelEnsino = document.querySelector("input[name=nivelEnsino]:checked")?.value || ""
+
+let turno = document.querySelector("input[name=turno]:checked")?.value || ""
+
+let professor = document.getElementById("professor").value
+
+let nivelMatematica =
+document.querySelector("input[name=nivelMatematica]:checked")?.value || ""
+
+let conteudos = document.getElementById("conteudos").value
+
+let dificuldades = []
+
+document.querySelectorAll(".checkbox-group input:checked").forEach(c=>{
+dificuldades.push(c.value)
+})
+
+if(serie === ""){
+alert("Informe a série da turma")
+return
+}
+
+/* salvar */
+
+let turmasInfo = JSON.parse(localStorage.getItem("turmasInfo")) || []
+
+let turma = {
+serie,
+nivelEnsino,
+turno,
+professor,
+nivelMatematica,
+conteudos,
+dificuldades
+}
+
+turmasInfo.push(turma)
+
+localStorage.setItem("turmasInfo", JSON.stringify(turmasInfo))
+
+mostrarToast()
+
+fecharModal()
+
+}
+
+function filtrarTurmas(){
+
+const dropdown = document.getElementById("listaTurmasDropdown")
+const input = document.getElementById("turmaAluno")
+
+dropdown.innerHTML=""
+
+let valor = input.value.trim().toUpperCase()
+
+if(valor === ""){
+dropdown.style.display = "none"
+return
+}
+
+/* pega turmas salvas */
+
+let alunos = JSON.parse(localStorage.getItem("alunos")) || []
+let turmasSalvas = JSON.parse(localStorage.getItem("turmas")) || []
+
+/* extrai turmas dos alunos */
+
+let turmasAlunos = alunos.map(a => a.turma)
+
+/* junta tudo */
+
+let turmas = [...new Set([...turmasSalvas, ...turmasAlunos])]
+
+/* filtra */
+
+let filtradas = turmas.filter(t => t.includes(valor))
+
+if(filtradas.length === 0){
+dropdown.style.display="none"
+return
+}
+
+/* cria opções */
+
+filtradas.forEach(turma => {
+
+const item = document.createElement("div")
+
+item.innerText = turma
+
+item.onclick = () => {
+
+input.value = turma
+dropdown.style.display = "none"
+
+}
+
+dropdown.appendChild(item)
+
+})
+
+dropdown.style.display="block"
+
+}
+
+
+function mostrarToast(){
+
+const toast = document.getElementById("toast-sucesso")
+
+toast.classList.add("show")
+
+setTimeout(()=>{
+toast.classList.remove("show")
+},3000)
+
+}
+
+
+document.addEventListener("DOMContentLoaded", () => {
+
+document.getElementById("btn-adicionar").onclick = () => {
+document.getElementById("modalAluno").classList.remove("hidden")
+}
+
+})
+
+function fecharModalAluno(){
+
+document.getElementById("modalAluno").style.display = "none"
+
+document.getElementById("nomeAluno").value=""
+document.getElementById("turmaAluno").value=""
+
+alunoEditando = null
+
+}
+
+function salvarAluno(){
+
+let nome = document.getElementById("nomeAluno").value
+.trim()
+.replace(/\s+/g," ")
+.toUpperCase()
+
+let turma = document.getElementById("turmaAluno").value
+.trim()
+.replace(/\s+/g," ")
+.toUpperCase()
+
+let idade = document.getElementById("idadeAluno").value
+
+let nivel = document.querySelector("input[name=nivelAluno]:checked")?.value || ""
+
+let observacoes = document.getElementById("observacoesAluno").value
+
+let dificuldades = []
+
+document.querySelectorAll(".checkbox-group input:checked").forEach(c=>{
+dificuldades.push(c.value)
+})
+
+if(nome === "" || turma === ""){
+alert("Preencha nome e turma")
+return
+}
+
+let alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+if(alunoEditando !== null){
+
+alunos[alunoEditando] = {
+nome,
+turma,
+idade,
+nivel,
+observacoes,
+dificuldades
+}
+
+alunoEditando = null
+
+}else{
+
+alunos.push({
+nome,
+turma,
+idade,
+nivel,
+observacoes,
+dificuldades
+})
+
+}
+
+localStorage.setItem("alunos",JSON.stringify(alunos))
+
+let turmas = JSON.parse(localStorage.getItem("turmas")) || []
+
+if(!turmas.includes(turma)){
+turmas.push(turma)
+localStorage.setItem("turmas",JSON.stringify(turmas))
+}
+
+fecharModalAluno()
+
+location.reload()
+
+}
+
+window.onload = function(){
+
+const btn = document.getElementById("btn-adicionar")
+const modal = document.getElementById("modalAluno")
+
+btn.addEventListener("click", function(){
+
+document.getElementById("tituloModalAluno").innerText = "Cadastro de alunos"
+
+modal.style.display = "flex"
+
+})
+
+
+}
+function excluirAluno(index){
+
+  alunoParaExcluir = index;
+  turmaParaExcluir = null;
+
+  document.getElementById("textoConfirmacao").innerText =
+  "Tem certeza que deseja excluir este aluno?";
+
+  const toast = document.getElementById("toast-confirmacao");
+
+  if(toast){
+    toast.classList.add("show");
+  }
+
+}
+
+function filtrarAlunos(){
+
+const busca = document.getElementById("buscaAluno").value.toUpperCase()
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+
+const container = document.getElementById("listaAlunos")
+
+container.innerHTML = ""
+
+const filtrados = alunos.filter(aluno =>
+aluno.nome.includes(busca)
+)
+
+filtrados.forEach((aluno,index)=>{
+
+const card = document.createElement("div")
+
+card.classList.add("card-aluno")
+
+card.innerHTML = `
+<h4>${aluno.nome}</h4>
+<p>Turma: ${aluno.turma}</p>
+<p>Idade: -</p>
+
+<div class="card-acoes">
+<button class="btn-editar" onclick="editarAluno(${index})">Editar</button>
+
+<button class="btn-remover" onclick="excluirAluno(${index})">Remover</button>
+</div>
+`
+
+container.appendChild(card)
+
+})
+
+}
+
+function editarAluno(index){
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+const aluno = alunos[index]
+
+alunoEditando = index
+
+document.getElementById("nomeAluno").value = aluno.nome
+document.getElementById("turmaAluno").value = aluno.turma
+document.getElementById("idadeAluno").value = aluno.idade || ""
+document.getElementById("observacoesAluno").value = aluno.observacoes || ""
+
+if(aluno.nivel){
+document.querySelector(`input[name=nivelAluno][value="${aluno.nivel}"]`).checked = true
+}
+
+if(aluno.dificuldades){
+aluno.dificuldades.forEach(d=>{
+const el = document.querySelector(`.checkbox-group input[value="${d}"]`)
+if(el) el.checked = true
+})
+}
+
+document.getElementById("tituloModalAluno").innerText = "Editar aluno"
+
+document.getElementById("modalAluno").style.display = "flex"
+
+}
+
+</script>
+<div id="toast-sucesso" class="toast-sucesso">
+  Edições salvas
+</div>
+
+<div id="modalAluno" class="modal hidden">
+
+<div class="modal-aluno-content">
+
+
+<h3 id="tituloModalAluno">Cadastro de alunos</h3>
+
+
+<div>
+<label>Nome do aluno</label>
+<input 
+id="nomeAluno"
+placeholder="Digite o nome do aluno"
+autocomplete="off">
+</div>
+
+<div class="turma-select">
+<label>Turma</label>
+<input 
+id="turmaAluno"
+list="listaTurmasDatalist"
+placeholder="Selecione ou digite a turma"
+autocomplete="off">
+</div>
+
+
+<h4>Informações do aluno</h4>
+
+<div class="box-idade">
+<label>Idade</label>
+<input type="number" id="idadeAluno">
+</div>
+
+
+<div>
+<h4>Perfil de aprendizagem</h4>
+
+<div class="radio-group">
+
+<label>
+<input type="radio" name="nivelAluno" value="iniciante">
+Iniciante
+</label>
+
+<label>
+<input type="radio" name="nivelAluno" value="intermediario">
+Intermediário
+</label>
+
+<label>
+<input type="radio" name="nivelAluno" value="avancado">
+Avançado
+</label>
+
+</div>
+</div>
+
+
+<div>
+<h4>Dificuldades observadas</h4>
+
+<div class="checkbox-group">
+
+<label>
+<input type="checkbox" value="numeros">
+Reconhecimento de números
+</label>
+
+<label>
+<input type="checkbox" value="sequencias">
+Sequências numéricas
+</label>
+
+<label>
+<input type="checkbox" value="calculo">
+Cálculos mentais
+</label>
+
+<label>
+<input type="checkbox" value="problemas">
+Interpretação de problemas
+</label>
+
+</div>
+</div>
+
+
+<div>
+<label>Observações</label>
+<textarea id="observacoesAluno"></textarea>
+</div>
+
+
+<div class="modal-buttons">
+<button id="cancelBtn" onclick="fecharModalAluno()">Cancelar</button>
+<button id="saveBtn" onclick="salvarAluno()">Salvar</button>
+</div>
+
+
+
+<datalist id="listaTurmasDatalist"></datalist>
+
+</div>
+</div>
+<div id="toast-confirmacao" class="toast-confirmacao">
+  <span id="textoConfirmacao">Tem certeza que deseja excluir?</span>
+  
+  <div class="toast-botoes">
+    <button onclick="confirmarExclusao()">Sim</button>
+    <button onclick="cancelarExclusao()">Cancelar</button>
+  </div>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <!-- ===== CADASTRO ===== -->
+    <div class="login-section">
+
+        <img src="/img/logo.png" alt="Logo do App" class="app-logo">
+
+        <h1 class="welcome-title">Crie sua conta</h1>
+
+        <p class="subtitle">
+            Comece a acompanhar o progresso dos seus alunos de forma inclusiva.
+        </p>
+
+        <!-- FORMULÁRIO -->
+        <form action="/cadastro" method="POST">
+            <input type="text" name="name" placeholder="Nome completo" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Senha" required>
+
+            <button type="submit" class="btn-primary">
+                Criar conta
+            </button>
+        </form>
+
+        <!-- LINK LOGIN -->
+        <a href="/login" class="btn-link">
+            Já tenho conta
+        </a>
+
+        <!-- CADASTRO COM GOOGLE (MESMO ESTILO EXISTENTE) -->
+       <a href="/auth/google" class="btn-google">
+    <img src="/img/google-icon.png" alt="Google Icon">
+    Cadastrar com Google
+</a>
+
+    </div>
+
+    <!-- ===== ILUSTRAÇÃO / SLIDER ===== -->
+    <div class="illustration-section">
+
+        <div class="slider">
+            <div class="slides">
+
+                <div class="slide">
+                    <img src="/img/slide1.png" alt="Slide 1">
+                    <h2>Aprendizado inclusivo começa com dados acessíveis.</h2>
+                </div>
+
+                <div class="slide">
+                    <img src="/img/slide2.png" alt="Slide 2">
+                    <h2>Monitore o progresso dos alunos com clareza.</h2>
+                </div>
+
+                <div class="slide">
+                    <img src="/img/slide3.png" alt="Slide 3">
+                    <h2>Acompanhe o desenvolvimento com apoio pedagógico.</h2>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="indicators">
+            <span class="active"></span>
+            <span></span>
+            <span></span>
+        </div>
+
+    </div>
+
+</div>
+
+<script src="/js/slider.js"></script>
+</body>
+</html>

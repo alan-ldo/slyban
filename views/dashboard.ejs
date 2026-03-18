@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/css/dashboard.css">
+<style>
+
+/* ===== FUNDO ESCURO SUAVE ===== */
+/* ===== MODAL FUNDO ===== */
+.modal {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(50, 60, 30, 0.35);
+  backdrop-filter: blur(4px);
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  z-index: 1000;
+}
+
+/* esconder */
+.hidden {
+  display: none;
+}
+
+/* ===== CONTEÚDO ===== */
+.modal-content {
+ background:#f6f8f2;
+padding:28px;
+
+border-radius:26px;
+
+width:100%;
+max-width:420px;
+
+display:flex;
+flex-direction:column;
+gap:14px;
+
+box-shadow:0 10px 30px rgba(0,0,0,0.12);
+
+animation:aparecer .25s ease;
+}
+
+/* animação suave */
+@keyframes aparecer {
+  from {
+    transform: translateY(15px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* ===== TÍTULO ===== */
+.modal-content h3 {
+  margin: 0;
+  font-size: 22px;
+  color: #4c6a2f;
+  text-align: center;
+  font-weight: 700;
+}
+
+/* ===== INPUTS ===== */
+.modal-content input,
+.modal-content select {
+  width: 100%;
+  padding: 14px 16px;
+
+  border-radius: 16px;
+  border: 1px solid #d6dbc4;
+
+  background: #eef1e6;
+  font-size: 14px;
+  color: #3e5e2d;
+
+  outline: none;
+  transition: all 0.25s ease;
+}
+
+/* placeholder */
+.modal-content input::placeholder {
+  color: #7d8a6a;
+}
+
+/* foco */
+.modal-content input:focus,
+.modal-content select:focus {
+  background: #ffffff;
+  border-color: #b7c388;
+  box-shadow: 0 0 0 3px rgba(183,195,136,0.25);
+}
+
+/* ===== SELECT (SETINHA) ===== */
+.modal-content select {
+  cursor: pointer;
+
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+
+  background-image: url("data:image/svg+xml,%3Csvg fill='%234c6a2f' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+}
+
+/* ===== BOTÕES ===== */
+.modal-buttons {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.modal-buttons button {
+  flex: 1;
+  padding: 12px;
+
+  border: none;
+  border-radius: 20px;
+
+  font-size: 14px;
+  font-weight: 600;
+
+  cursor: pointer;
+  transition: 0.25s;
+}
+
+/* cancelar */
+#cancelBtn {
+  background: #dfe5d3;
+  color: #5c6f42;
+}
+
+#cancelBtn:hover {
+  background: #d1d9bf;
+}
+
+/* salvar */
+#saveBtn {
+  background: linear-gradient(135deg, #c8d69b, #a9be6f);
+  color: #3e5e2d;
+}
+
+#saveBtn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 15px rgba(150,170,90,0.35);
+}
+/* ===== DESTAQUE DA PESQUISA ===== */
+
+/* wrapper para inputs com setinha */
+/* ===== REMOVER SETA PADRÃO DO INPUT LIST ===== */
+input::-webkit-calendar-picker-indicator {
+  display: none !important;
+}
+
+input::-webkit-inner-spin-button,
+input::-webkit-clear-button {
+  display: none;
+}
+
+/* ===== WRAPPER PARA INPUT COM SETA ===== */
+.input-wrapper {
+  position: relative;
+}
+
+/* ===== SETA CUSTOM (ESCONDIDA) ===== */
+.input-wrapper::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 18px;
+  height: 18px;
+
+  background-image: url("data:image/svg+xml,%3Csvg fill='%234c6a2f' height='20' viewBox='0 0 20 20' width='20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M5 7l5 5 5-5z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+
+  opacity: 0; /* ESCONDIDA */
+  transition: opacity 0.2s ease;
+
+  pointer-events: none;
+}
+
+/* ===== MOSTRAR SETA NO HOVER ===== */
+.input-wrapper:hover::after {
+  opacity: 1;
+}
+
+/* ===== MOSTRAR TAMBÉM QUANDO CLICAR ===== */
+.input-wrapper:focus-within::after {
+  opacity: 1;
+}
+
+/* ===== ESPAÇO PARA SETA ===== */
+.input-wrapper input {
+  padding-right: 40px;
+}
+#listaAlunosModal {
+  max-height: 200px;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+
+#listaAlunosModal .aluno-item {
+  background: #eef1e6;
+  padding: 10px;
+  border-radius: 10px;
+  position: relative;
+  font-size: 13px;
+}
+
+#listaAlunosModal button {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  border: none;
+  background: #4c6a2f;
+  color: white;
+  border-radius: 50%;
+  width: 22px;
+  height: 22px;
+  cursor: pointer;
+}
+#listaAlunosModal {
+  display: none;
+}
+
+.bloco-click{
+cursor:pointer;
+transition:0.2s;
+}
+
+.bloco-click:hover{
+transform:translateX(6px);
+color:#4c6a2f;
+}
+
+</style>
+
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="/img/logosimples.png" alt="Logo">
+    </div>
+
+    <nav class="sidebar-nav">
+      <img src="/img/home.png" alt="Home">
+      <a href="/alunos">
+        <img src="/img/alunos.png" alt="Alunos">
+      </a>
+     
+      <a href="progresso"><img src="/img/progresso.png"></a>
+
+      <a href="/tutorialsoroban">
+      <img src="/img/sorobantutorial.png" alt="Tutorial">
+      </a>
+    </nav>
+
+    <div class="sidebar-logout">
+      <a href="/logout">
+        <img src="/img/logout.png" alt="Sair">
+      </a>
+    </div>
+  </aside>
+
+  <!-- ================= CONTEÚDO ================= -->
+  <main class="dashboard">
+
+    <!-- ================= HEADER ================= -->
+   <header class="header">
+  <div class="header-left">
+    <h1></h1>
+  </div>
+
+  <div class="header-right">
+    <img
+      class="avatar"
+      src="<%= user && user.photo ? user.photo : '/img/avatar.png' %>"
+      alt="Foto de perfil"
+    >
+  </div>
+</header>
+
+    <!-- ================= BOAS-VINDAS ================= -->
+    <section class="welcome-card">
+      <div class="welcome-text">
+        <h2>Olá, <%= user && user.name ? user.name : 'usuário' %></h2>
+        <p>
+          Para acompanhar e visualizar os dispositivos do Slyban
+          de forma simples e segura, tudo em um só lugar.
+        </p>
+        <button class="btn-primary">Acesse aqui</button>
+      </div>
+
+      <div class="welcome-illustration">
+        <img src="/img/principaldash.png" alt="Ilustração principal">
+      </div>
+    </section>
+
+    <!-- ================= TURMAS / ATIVIDADES / CALENDÁRIO ================= -->
+    <section class="section dashboard-row">
+
+      <div class="dashboard-left">
+
+        <div class="grid-3" id="turmasGrid">
+          
+          <div class="card action-card" id="btnNovaTurma">
+            <span class="plus">+</span>
+            <p>Adicionar novos alunos</p>
+          </div>
+        </div>
+
+        <div class="grid-activity" id="atividadesGrid">
+          <div class="card action-card" id="btnNovaAtividade">
+            <span class="plus">+</span>
+            <p>Adicionar nova atividade</p>
+          </div>
+        </div>
+
+      </div>
+
+      <aside class="calendar-card">
+        <div class="calendar-header">
+          <button id="prevMonth" type="button">‹</button>
+          <h4 id="calendarTitle"></h4>
+          <button id="nextMonth" type="button">›</button>
+        </div>
+
+        <div class="calendar-weekdays">
+          <span>D</span><span>S</span><span>T</span>
+          <span>Q</span><span>Q</span><span>S</span><span>S</span>
+        </div>
+
+        <div class="calendar-days" id="calendarDays"></div>
+      </aside>
+
+    </section>
+
+    <!-- ================= PROGRESSO ================= -->
+    <section class="section">
+      <div class="progress-card">
+        <h3>Blocos de progresso</h3>
+
+        <div class="progress-layout">
+          <div class="progress-blocks">
+
+<p class="bloco-click" onclick="irProgresso()">
+<strong>BLOCO 1</strong> – VISÃO GERAL DO PROGRESSO
+</p>
+
+<p class="bloco-click" onclick="irProgresso()">
+<strong>BLOCO 2</strong> – GRÁFICO DE EVOLUÇÃO DO TEMPO
+</p>
+
+<p class="bloco-click" onclick="irComparacao()">
+<strong>BLOCO 3</strong> – COMPARAÇÃO ANTES/DEPOIS
+</p>
+
+<p class="bloco-click" onclick="irProgresso()">
+<strong>BLOCO 4</strong> – PROGRESSO POR HABILIDADE
+</p>
+
+</div>
+
+          <div class="progress-image">
+            <img src="/img/progressochart.png" alt="Gráfico de progresso">
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- ================= MODAL ================= -->
+<!-- ================= MODAL ================= -->
+<div id="modal" class="modal hidden">
+  <div class="modal-content">
+
+    <h3 id="modalTitle"></h3>
+    
+    <div id="listaAlunosModal" style="display:none;"></div>
+    <!-- NOME DO ALUNO -->
+    <div>
+     <input 
+       id="input1" 
+       placeholder="Digite o nome do aluno"
+       autocomplete="off"
+>
+      <datalist id="listaAlunos"></datalist>
+    </div>
+
+    <!-- TURMA -->
+    <div class="input-wrapper">
+      <input 
+        id="input2"
+        placeholder="Selecione ou digite a turma"
+        autocomplete="off"
+      >
+      <datalist id="listaTurmas"></datalist>
+    </div>
+
+    <!-- NÍVEL -->
+    <select id="nivelSelect" style="display:none;">
+      <option value="">Selecione o nível</option>
+      <option value="Fácil">Fácil</option>
+      <option value="Médio">Médio</option>
+      <option value="Difícil">Difícil</option>
+    </select>
+
+    <!-- QUANTIDADE -->
+    <select id="input3" style="display:none;">
+  <option value="">Quantidade de questões</option>
+  <option value="5">5 questões</option>
+  <option value="10">10 questões</option>
+  <option value="15">15 questões</option>
+  <option value="20">20 questões</option>
+</select>
+    <!-- OPERAÇÕES -->
+<div id="operacoesContainer" style="display:none;">
+  <label style="font-size:14px; color:#4c6a2f; font-weight:600;">
+    Escolha as operações
+  </label>
+
+  <div class="operacoes-grid">
+    <label class="operacao-item">
+      <input type="checkbox" value="Adição">
+      <span>Adição (+)</span>
+    </label>
+
+    <label class="operacao-item">
+      <input type="checkbox" value="Subtração">
+      <span>Subtração (−)</span>
+    </label>
+
+    <label class="operacao-item">
+      <input type="checkbox" value="Multiplicação">
+      <span>Multiplicação (×)</span>
+    </label>
+
+    <label class="operacao-item">
+      <input type="checkbox" value="Divisão">
+      <span>Divisão (÷)</span>
+    </label>
+  </div>
+</div>
+    <div class="modal-buttons">
+      <button id="cancelBtn">Cancelar</button>
+      <button id="saveBtn">Iniciar atividade</button>
+    </div>
+
+  </div>
+</div>
+<!-- ================= JAVASCRIPT ================= -->
+<script>
+let listaAlunosGlobal = [];
+
+document.addEventListener("DOMContentLoaded", () => {
+  const operacoesContainer = document.getElementById("operacoesContainer");
+  renderizarAlunosModal();
+  function mostrarToast(mensagem) {
+  const toast = document.getElementById("toast");
+  toast.textContent = mensagem;
+
+  toast.classList.add("show");
+
+  setTimeout(() => {
+    toast.classList.remove("show");
+  }, 3000);
+}
+const operacoesSelecionadas = [];
+
+document
+  .querySelectorAll("#operacoesContainer input:checked")
+  .forEach(op => {
+    operacoesSelecionadas.push(op.value);
+  });
+function renderizarAlunosModal() {
+  const container = document.getElementById("listaAlunosModal");
+  container.innerHTML = "";
+
+  const alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+  alunos.forEach((aluno, index) => {
+    const div = document.createElement("div");
+    div.classList.add("aluno-item");
+
+    div.innerHTML = `
+      <strong>${aluno.nome}</strong><br>
+      <small>${aluno.turma}</small>
+      <button onclick="event.stopPropagation(); excluirAluno(${index})">X</button>
+    `;
+
+    container.appendChild(div);
+  });
+}
+window.excluirAluno = function(index) {
+  let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+  if (!confirm("Deseja excluir este aluno?")) return;
+
+  alunos.splice(index, 1);
+  localStorage.setItem("alunos", JSON.stringify(alunos));
+
+  // atualiza lista
+  renderizarAlunosModal();
+
+  // atualiza filtro se estiver digitando
+  const valor = document.getElementById("input1").value;
+
+  if (valor) {
+    renderizarAlunosModalFiltrado(valor);
+  } else {
+    document.getElementById("listaAlunosModal").style.display = "none";
+  }
+};
+function renderizarAlunosModalFiltrado(valor) {
+  const container = document.getElementById("listaAlunosModal");
+  container.innerHTML = "";
+
+  const alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+  const termo = valor.toUpperCase();
+
+  // GUARDA INDEX ORIGINAL
+  const filtrados = alunos
+    .map((aluno, index) => ({ ...aluno, indexOriginal: index }))
+    .filter(a => a.nome.toUpperCase().includes(termo));
+
+  filtrados.forEach((aluno) => {
+    const div = document.createElement("div");
+    div.classList.add("aluno-item");
+
+    div.innerHTML = `
+      <strong>${aluno.nome}</strong><br>
+      <small>${aluno.turma}</small>
+      <button onclick="event.stopPropagation(); excluirAluno(${aluno.indexOriginal})">X</button>
+    `;
+
+    // clicar no nome preenche
+    div.onclick = () => {
+      input1.value = aluno.nome;
+      input2.value = aluno.turma;
+      container.style.display = "none";
+    };
+
+    container.appendChild(div);
+  });
+}
+function filtrarTurmas(valor) {
+  const datalist = document.getElementById("listaTurmas");
+  datalist.innerHTML = "";
+
+  // NÃO MOSTRA NADA SE NÃO DIGITAR
+  if (!valor.trim()) return;
+
+  const turmas = JSON.parse(localStorage.getItem("turmas")) || [];
+
+  const turmasUnicas = [...new Set(
+    turmas.map(t => String(t).toUpperCase())
+  )];
+
+  const termo = valor.toUpperCase();
+
+  const filtradas = turmasUnicas.filter(turma =>
+    turma.includes(termo)
+  );
+
+  filtradas.forEach(turma => {
+    const option = document.createElement("option");
+    option.value = turma;
+    datalist.appendChild(option);
+  });
+}
+function carregarNomesAlunos() {
+  listaAlunosGlobal = JSON.parse(localStorage.getItem("alunos")) || [];
+}
+function carregarTurmas() {
+  const datalist = document.getElementById("listaTurmas");
+  datalist.innerHTML = "";
+
+  const turmas = JSON.parse(localStorage.getItem("turmas")) || [];
+
+  const turmasUnicas = [...new Set(
+    turmas.map(t => {
+      if (typeof t === "object") {
+        return String(t.nome).toUpperCase();
+      }
+      return String(t).toUpperCase();
+    })
+  )];
+
+  turmasUnicas.forEach(turma => {
+    const option = document.createElement("option");
+    option.value = turma;
+    datalist.appendChild(option);
+  });
+}
+function excluirTurma(nomeTurma) {
+  let turmas = JSON.parse(localStorage.getItem("turmas")) || [];
+
+  turmas = turmas.filter(t => t !== nomeTurma);
+
+  localStorage.setItem("turmas", JSON.stringify(turmas));
+
+  mostrarToast("Turma excluída!");
+}
+  const turmasGrid = document.getElementById("turmasGrid");
+  const atividadesGrid = document.getElementById("atividadesGrid");
+  const btnNovaTurma = document.getElementById("btnNovaTurma");
+  const btnNovaAtividade = document.getElementById("btnNovaAtividade");
+
+  const calendarDays = document.getElementById("calendarDays");
+  const calendarTitle = document.getElementById("calendarTitle");
+  const prevMonth = document.getElementById("prevMonth");
+  const nextMonth = document.getElementById("nextMonth");
+
+  let currentDate = new Date();
+
+  const brazilHolidays = [
+    "01-01","04-21","05-01","09-07",
+    "10-12","11-02","11-15","12-25"
+  ];
+
+  let markedActivities = JSON.parse(localStorage.getItem("markedActivities")) || {};
+
+  const modal = document.getElementById("modal");
+  const modalTitle = document.getElementById("modalTitle");
+
+  const input1 = document.getElementById("input1");
+ input1.addEventListener("input", () => {
+  input1.value = input1.value.toUpperCase();
+
+  if (modalType === "atividade") {
+    const lista = document.getElementById("listaAlunosModal");
+
+    if (input1.value.trim() === "") {
+      lista.style.display = "none";
+      return;
+    }
+
+    renderizarAlunosModalFiltrado(input1.value);
+
+    if (lista.children.length === 0) {
+      lista.style.display = "none";
+    } else {
+      lista.style.display = "grid";
+    }
+  }
+});
+  const input2 = document.getElementById("input2");
+ 
+ input2.addEventListener("input", () => {
+  input2.value = input2.value.toUpperCase();
+
+  if (input2.value.trim() === "") {
+    input2.removeAttribute("list"); // remove lista
+    document.getElementById("listaTurmas").innerHTML = "";
+    return;
+  }
+
+  input2.setAttribute("list", "listaTurmas"); // ativa lista
+  filtrarTurmas(input2.value);
+});
+  const input3 = document.getElementById("input3");
+  const nivelSelect = document.getElementById("nivelSelect");
+  const saveBtn = document.getElementById("saveBtn");
+  const cancelBtn = document.getElementById("cancelBtn");
+  cancelBtn.onclick = () => {
+    // desmarcar operações
+  document.querySelectorAll("#operacoesContainer input")
+  .forEach(op => op.checked = false);
+  modal.classList.add("hidden");
+
+  // limpar campos (opcional, mas recomendado)
+  input1.value = "";
+  input2.value = "";
+  input3.value = "";
+  nivelSelect.value = "";
+};
+  let modalType = "";
+
+btnNovaTurma.onclick = () => {
+  operacoesContainer.style.display = "none";
+  saveBtn.innerText = "Salvar";
+  input1.removeAttribute("list");
+
+  modal.classList.remove("hidden");
+  modalTitle.innerText = "Cadastro de alunos";
+
+  input1.style.display = "block";
+  input2.style.display = "block";
+
+  nivelSelect.style.display = "none";
+  input3.style.display = "none";
+
+  input1.value = "";
+  input2.value = "";
+
+  modalType = "aluno";
+
+  // 👇 ESCONDER LISTA
+  document.getElementById("listaAlunosModal").style.display = "none";
+
+};
+ btnNovaAtividade.onclick = () => {
+
+  operacoesContainer.style.display = "block"; // 🟢 MOSTRA OPERAÇÕES
+  saveBtn.innerText = "Iniciar atividade"; // 🟢 BOTÃO CORRETO
+  input2.removeAttribute("list");
+  document.getElementById("listaTurmas").innerHTML = "";
+  input1.removeAttribute("list");
+
+  modal.classList.remove("hidden");
+  modalTitle.innerText = "Nova Atividade";
+
+  input1.style.display = "block";
+  input2.style.display = "block";
+
+  nivelSelect.style.display = "block";
+  input3.style.display = "block";
+
+  input1.value = "";
+  input2.value = "";
+  input3.value = "";
+  nivelSelect.value = "";
+
+  modalType = "atividade";
+
+  carregarNomesAlunos();
+
+  // 👇 MOSTRAR LISTA
+  document.getElementById("listaAlunosModal").style.display = "none";
+};
+  saveBtn.onclick = () => {
+
+  if (modalType === "aluno") {
+
+    const nome = input1.value.trim().replace(/\s+/g, " ").toUpperCase();
+    const turma = input2.value.trim().replace(/\s+/g, " ").toUpperCase();
+
+    if (!nome || !turma) {
+      mostrarToast("Preencha todos os campos!");
+      return;
+    }
+
+    let alunos = JSON.parse(localStorage.getItem("alunos")) || [];
+
+    const alunoExiste = alunos.some(aluno =>
+      aluno.nome === nome && aluno.turma === turma
+    );
+
+    if (alunoExiste) {
+      mostrarToast("Aluno já cadastrado nessa turma!");
+      return;
+    }
+
+    alunos.push({ nome, turma });
+    localStorage.setItem("alunos", JSON.stringify(alunos));
+
+    mostrarToast("Aluno cadastrado!");
+
+    modal.classList.add("hidden");
+  }
+
+  if (modalType === "atividade") {
+
+    const nome = input1.value.trim();
+    const nivel = nivelSelect.value;
+    const questoes = input3.value;
+    const operacoesSelecionadas = [];
+
+document
+  .querySelectorAll("#operacoesContainer input:checked")
+  .forEach(op => {
+    operacoesSelecionadas.push(op.value);
+  });
+
+const operacoes = operacoesSelecionadas.join(", ");
+
+    if (!nome || !nivel || !questoes) {
+      mostrarToast("Preencha todos os campos!");
+      return;
+    }
+
+    // REDIRECIONAR PARA A PÁGINA DA ATIVIDADE
+    window.location.href =
+      `/atividade?nome=${nome}&nivel=${nivel}&questoes=${questoes}&operacoes=${operacoes}`;
+
+  }
+
+};
+
+  function renderCalendar() {
+    calendarDays.innerHTML = "";
+
+    const today = new Date();
+    const year = currentDate.getFullYear();
+    const month = currentDate.getMonth();
+
+    calendarTitle.innerText = currentDate.toLocaleDateString("pt-BR", {
+      month: "long",
+      year: "numeric"
+    });
+
+    const firstDay = new Date(year, month, 1).getDay();
+    const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+    for (let i = 0; i < firstDay; i++) {
+      calendarDays.appendChild(document.createElement("span"));
+    }
+
+    for (let day = 1; day <= daysInMonth; day++) {
+      const dayEl = document.createElement("span");
+      dayEl.innerText = day;
+
+      const dateKey = `${year}-${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+      const holidayKey = `${String(month + 1).padStart(2,"0")}-${String(day).padStart(2,"0")}`;
+
+      if (
+        day === today.getDate() &&
+        month === today.getMonth() &&
+        year === today.getFullYear()
+      ) {
+        dayEl.classList.add("today");
+      }
+
+      if (brazilHolidays.includes(holidayKey)) {
+        dayEl.classList.add("holiday");
+      }
+
+      if (markedActivities[dateKey]) {
+        dayEl.classList.add("activity");
+      }
+
+      dayEl.onclick = () => {
+        if (brazilHolidays.includes(holidayKey)) return;
+
+        markedActivities[dateKey]
+          ? delete markedActivities[dateKey]
+          : markedActivities[dateKey] = true;
+
+        localStorage.setItem("markedActivities", JSON.stringify(markedActivities));
+        renderCalendar();
+      };
+
+      calendarDays.appendChild(dayEl);
+    }
+  }
+
+  prevMonth.onclick = () => {
+    currentDate.setMonth(currentDate.getMonth() - 1);
+    renderCalendar();
+  };
+
+  nextMonth.onclick = () => {
+    currentDate.setMonth(currentDate.getMonth() + 1);
+    renderCalendar();
+  };
+
+  renderCalendar();
+});
+
+function irProgresso(){
+  window.location.href = "/progresso"
+}
+
+function irComparacao(){
+  window.location.href = "/comparacao"
+}
+
+</script>
+<div id="toast" class="toast">Aluno cadastrado!</div>
+</body>
+</html>

@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+<meta charset="UTF-8">
+<title>Progresso</title>
+
+<link rel="stylesheet" href="/css/dashboard.css">
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+background:#f4f7f2;
+font-family:"Inter",system-ui;
+}
+
+/* CONTAINER */
+
+.progresso-container{
+background:#ffffff;
+padding:40px;
+border-radius:22px;
+box-shadow:0 10px 25px rgba(0,0,0,0.05);
+margin-top:20px;
+}
+
+/* TÍTULO */
+
+.progresso-topo{
+display:flex;
+justify-content:space-between;
+align-items:center;
+margin-bottom:30px;
+}
+
+.progresso-topo h2{
+color:#4c6a2f;
+}
+
+/* GRID DE GRÁFICOS */
+
+.progresso-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(350px,1fr));
+gap:25px;
+}
+
+/* CARD */
+
+.card-grafico{
+background:#f7f9f4;
+border-radius:18px;
+padding:20px;
+border:1px solid #e3ead8;
+}
+
+.card-grafico h3{
+color:#4c6a2f;
+font-size:16px;
+margin-bottom:15px;
+}
+
+canvas{
+width:100%;
+height:250px;
+}
+
+select{
+margin-bottom:10px;
+padding:6px;
+border-radius:8px;
+border:1px solid #cfd8c0;
+}
+
+/* MÉTRICAS */
+
+.metricas-grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:20px;
+margin-bottom:30px;
+}
+
+.box-metrica{
+background:#f7f9f4;
+border-radius:18px;
+padding:20px;
+border:1px solid #e3ead8;
+text-align:center;
+}
+
+.box-metrica h4{
+font-size:14px;
+color:#6a7f55;
+margin-bottom:8px;
+}
+
+.box-metrica p{
+font-size:28px;
+font-weight:600;
+color:#4c6a2f;
+}
+
+</style>
+
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+<!-- SIDEBAR -->
+
+<aside class="sidebar">
+
+<div class="sidebar-logo">
+<img src="/img/logosimples.png">
+</div>
+
+<nav class="sidebar-nav">
+
+<a href="/dashboard"><img src="/img/home.png"></a>
+<a href="/alunos"><img src="/img/alunos.png"></a>
+<a href="/progresso"><img src="/img/progresso.png"></a>
+<a href="/tutorialsoroban"><img src="/img/sorobantutorial.png"></a>
+
+</nav>
+
+<div class="sidebar-logout">
+<a href="/logout"><img src="/img/logout.png"></a>
+</div>
+
+</aside>
+
+<!-- CONTEÚDO -->
+
+<main class="dashboard">
+
+<header class="header">
+
+<div class="header-left"></div>
+
+<div class="header-right">
+<img class="avatar"
+src="<%= user && user.photo ? user.photo : '/img/avatar.png' %>">
+</div>
+
+</header>
+
+<!-- PROGRESSO -->
+
+<section class="progresso-container">
+
+<div class="progresso-topo">
+<h2>Progresso dos alunos</h2>
+</div>
+
+<div class="metricas-grid">
+
+<div class="box-metrica">
+<h4>Total de alunos</h4>
+<p id="totalAlunos">0</p>
+</div>
+
+<div class="box-metrica">
+<h4>Total de atividades</h4>
+<p id="totalAtividades">0</p>
+</div>
+
+<div class="box-metrica">
+<h4>Média de acertos</h4>
+<p id="mediaAcertos">0%</p>
+</div>
+
+<div class="box-metrica">
+<h4>Turmas</h4>
+<p id="totalTurmas">0</p>
+</div>
+
+<div class="box-metrica">
+  <h4>Melhor aluno</h4>
+  <p id="melhorAlunoNome">—</p>
+  <small id="melhorAlunoPct">0%</small>
+</div>
+
+<div class="box-metrica">
+  <h4>Melhor turma</h4>
+  <p id="melhorTurmaNome">—</p>
+  <small id="melhorTurmaPct">0%</small>
+</div>
+
+</div>
+
+<div style="display:flex; gap:10px; margin-bottom:20px;">
+
+<select id="filtroTurma">
+<option value="todas">Todas as turmas</option>
+</select>
+
+<select id="filtroAluno">
+<option value="todos">Todos os alunos</option>
+</select>
+
+</div>
+
+<div class="progresso-grid">
+
+<!-- NÍVEIS -->
+
+<div class="card-grafico">
+<h3>Distribuição de níveis</h3>
+<canvas id="graficoNiveis"></canvas>
+</div>
+
+<!-- DIFICULDADES -->
+
+<div class="card-grafico">
+<h3>Dificuldades mais comuns</h3>
+<canvas id="graficoDificuldades"></canvas>
+</div>
+
+<!-- TURMAS -->
+
+<div class="card-grafico">
+<h3>Alunos por turma</h3>
+<canvas id="graficoTurmas"></canvas>
+</div>
+
+<!-- ATIVIDADES -->
+
+<div class="card-grafico">
+<h3>Desempenho da atividade</h3>
+<select id="atividadeSelect"></select>
+<canvas id="graficoAtividade"></canvas>
+</div>
+
+<!-- TURMA ATIVIDADE -->
+
+<div class="card-grafico">
+<h3>Desempenho por turma</h3>
+<canvas id="graficoTurmaAtividade"></canvas>
+</div>
+
+<!-- ALUNO ATIVIDADE -->
+
+<div class="card-grafico">
+<h3>Desempenho por aluno</h3>
+<canvas id="graficoAluno"></canvas>
+</div>
+
+<!-- EVOLUÇÃO -->
+
+<div class="card-grafico">
+<h3>Evolução do aluno</h3>
+<select id="alunoSelect"></select>
+<canvas id="graficoEvolucao"></canvas>
+</div>
+
+</div>
+
+</section>
+
+</main>
+
+</div>
+
+<script>
+
+/* ================= CARREGAR DADOS ================= */
+
+const alunos = JSON.parse(localStorage.getItem("alunos")) || []
+const atividades = JSON.parse(localStorage.getItem("historicoAtividades")) || []
+
+/* ================= MELHOR ALUNO ================= */
+
+let alunoStats = {}
+
+atividades.forEach(a => {
+  if(!alunoStats[a.aluno]){
+    alunoStats[a.aluno] = { acertos:0, questoes:0 }
+  }
+  alunoStats[a.aluno].acertos += a.acertos
+  alunoStats[a.aluno].questoes += a.questoes
+})
+
+let melhorAluno = "-"
+let melhorAlunoPct = 0
+
+Object.keys(alunoStats).forEach(nome => {
+  let s = alunoStats[nome]
+  if(s.questoes > 0){
+    let pct = (s.acertos / s.questoes) * 100
+    if(pct > melhorAlunoPct){
+      melhorAlunoPct = pct
+      melhorAluno = nome
+    }
+  }
+})
+
+document.getElementById("melhorAlunoNome").textContent = melhorAluno
+document.getElementById("melhorAlunoPct").textContent = Math.round(melhorAlunoPct) + "%"
+
+
+/* ================= MELHOR TURMA ================= */
+
+let turmaStats = {}
+
+atividades.forEach(a => {
+
+  let aluno = alunos.find(al => al.nome === a.aluno)
+  if(!aluno) return
+
+  let turma = aluno.turma
+
+  if(!turmaStats[turma]){
+    turmaStats[turma] = { acertos:0, questoes:0 }
+  }
+
+  turmaStats[turma].acertos += a.acertos
+  turmaStats[turma].questoes += a.questoes
+
+})
+
+let melhorTurma = "-"
+let melhorTurmaPct = 0
+
+Object.keys(turmaStats).forEach(turma => {
+
+  let s = turmaStats[turma]
+
+  if(s.questoes > 0){
+
+    let pct = (s.acertos / s.questoes) * 100
+
+    if(pct > melhorTurmaPct){
+      melhorTurmaPct = pct
+      melhorTurma = turma
+    }
+
+  }
+
+})
+
+document.getElementById("melhorTurmaNome").textContent = melhorTurma
+document.getElementById("melhorTurmaPct").textContent = Math.round(melhorTurmaPct) + "%"
+
+/* ================= MÉTRICAS ================= */
+
+document.getElementById("totalAlunos").textContent = alunos.length
+
+document.getElementById("totalAtividades").textContent = atividades.length
+
+const turmasUnicasCount = [...new Set(alunos.map(a=>a.turma))]
+document.getElementById("totalTurmas").textContent = turmasUnicasCount.length
+
+let totalAcertos = 0
+let totalQuestoes = 0
+
+atividades.forEach(a=>{
+totalAcertos += a.acertos
+totalQuestoes += a.questoes
+})
+
+let media = 0
+
+if(totalQuestoes > 0){
+media = Math.round((totalAcertos / totalQuestoes) * 100)
+}
+
+document.getElementById("mediaAcertos").textContent = media + "%"
+
+const filtroTurma = document.getElementById("filtroTurma")
+const filtroAluno = document.getElementById("filtroAluno")
+
+/* ================= FILTROS ================= */
+
+const turmasUnicas = [...new Set(alunos.map(a => a.turma))]
+
+turmasUnicas.forEach(turma=>{
+let option = document.createElement("option")
+option.value = turma
+option.textContent = turma
+filtroTurma.appendChild(option)
+})
+
+alunos.forEach(a=>{
+let option = document.createElement("option")
+option.value = a.nome
+option.textContent = a.nome
+filtroAluno.appendChild(option)
+})
+/* ================= CARREGAR DADOS ================= */
+
+
+
+/* ================= NÍVEIS ================= */
+
+let alunosFiltrados = obterAlunosFiltrados()
+
+let iniciante = alunosFiltrados.filter(a => a.nivel === "iniciante").length
+let intermediario = alunosFiltrados.filter(a => a.nivel === "intermediario").length
+let avancado = alunosFiltrados.filter(a => a.nivel === "avancado").length
+
+
+/* ================= DIFICULDADES ================= */
+
+let dificuldadesContagem = {
+numeros:0,
+sequencias:0,
+calculo:0,
+problemas:0
+}
+
+alunosFiltrados = obterAlunosFiltrados()
+
+alunosFiltrados.forEach(aluno=>{
+if(aluno.dificuldades){
+
+aluno.dificuldades.forEach(d=>{
+if(dificuldadesContagem[d] !== undefined){
+dificuldadesContagem[d]++
+}
+})
+
+}
+})
+
+
+/* ================= TURMAS ================= */
+
+let turmas = {}
+
+alunosFiltrados = obterAlunosFiltrados()
+
+alunosFiltrados.forEach(a=>{
+if(!turmas[a.turma]) turmas[a.turma]=0
+turmas[a.turma]++
+})
+
+
+/* ================= ATIVIDADES ================= */
+
+const atividadeSelect = document.getElementById("atividadeSelect")
+
+// criar lista de atividades
+atividades.forEach((a,i)=>{
+
+let option = document.createElement("option")
+option.value = i
+option.textContent = "Atividade " + (i+1) + " - " + a.aluno
+
+atividadeSelect.appendChild(option)
+
+})
+
+let graficoAtividade
+
+function atualizarGraficoAtividade(){
+
+let index = atividadeSelect.value
+let atividade = atividades[index]
+
+if(!atividade) return
+
+let acertos = atividade.acertos
+let erros = atividade.questoes - atividade.acertos
+
+if(graficoAtividade) graficoAtividade.destroy()
+
+graficoAtividade = new Chart(
+document.getElementById("graficoAtividade"),
+{
+type:"pie",
+data:{
+labels:["Acertos","Erros"],
+datasets:[{
+data:[acertos,erros],
+backgroundColor:["#7aa95c","#d46a6a"]
+}]
+}
+})
+
+}
+
+atividadeSelect.addEventListener("change", atualizarGraficoAtividade)
+
+if(atividades.length>0) atualizarGraficoAtividade()
+
+/* ================= TURMA ATIVIDADE ================= */
+
+let turmaAtividade = {}
+
+let atividadesFiltradas = obterAtividadesFiltradas()
+
+atividadesFiltradas.forEach(a=>{
+
+let aluno = alunos.find(al => al.nome === a.aluno)
+
+if(!aluno) return
+
+let turma = aluno.turma
+
+if(!turmaAtividade[turma]) turmaAtividade[turma]=0
+
+turmaAtividade[turma]+=a.acertos
+
+})
+
+
+/* ================= ALUNO ATIVIDADE ================= */
+
+let alunoAtividade = {}
+
+atividadesFiltradas = obterAtividadesFiltradas()
+
+atividadesFiltradas.forEach(a=>{
+
+if(!alunoAtividade[a.aluno]) alunoAtividade[a.aluno]=0
+
+alunoAtividade[a.aluno]+=a.acertos
+
+})
+
+
+/* ================= EVOLUÇÃO ================= */
+
+const alunoSelect = document.getElementById("alunoSelect")
+
+const nomesAlunos = [...new Set(atividades.map(a => a.aluno))]
+
+nomesAlunos.forEach(nome=>{
+
+let option = document.createElement("option")
+option.value = nome
+option.textContent = nome
+
+alunoSelect.appendChild(option)
+
+})
+
+let graficoEvolucao
+
+function atualizarGraficoAluno(){
+
+const aluno = alunoSelect.value
+
+const dados = atividades
+.filter(a => a.aluno === aluno)
+
+if(graficoEvolucao) graficoEvolucao.destroy()
+
+graficoEvolucao = new Chart(
+document.getElementById("graficoEvolucao"),
+{
+type:"line",
+data:{
+labels:dados.map((d,i)=>"Atividade "+(i+1)),
+datasets:[{
+label:"Acertos",
+data:dados.map(d=>d.acertos),
+borderColor:"#6f8f4d",
+backgroundColor:"#c8d69b",
+tension:0.3
+}]
+}
+})
+
+}
+
+alunoSelect.addEventListener("change", atualizarGraficoAluno)
+
+if(nomesAlunos.length>0) atualizarGraficoAluno()
+
+function obterAlunosFiltrados(){
+
+let turmaSelecionada = filtroTurma.value
+let alunoSelecionado = filtroAluno.value
+
+let filtrados = alunos
+
+if(turmaSelecionada !== "todas"){
+filtrados = filtrados.filter(a => a.turma === turmaSelecionada)
+}
+
+if(alunoSelecionado !== "todos"){
+filtrados = filtrados.filter(a => a.nome === alunoSelecionado)
+}
+
+return filtrados
+}
+
+function obterAtividadesFiltradas(){
+
+let alunosFiltrados = obterAlunosFiltrados()
+
+let nomes = alunosFiltrados.map(a => a.nome)
+
+return atividades.filter(a => nomes.includes(a.aluno))
+
+}
+
+let graficoNiveis
+let graficoDificuldades
+let graficoTurmas
+let graficoAluno
+let graficoTurmaAtividade
+
+function criarGraficoNiveis(alunosFiltrados){
+
+let iniciante = alunosFiltrados.filter(a => a.nivel === "iniciante").length
+let intermediario = alunosFiltrados.filter(a => a.nivel === "intermediario").length
+let avancado = alunosFiltrados.filter(a => a.nivel === "avancado").length
+
+if(graficoNiveis) graficoNiveis.destroy()
+
+graficoNiveis = new Chart(
+document.getElementById("graficoNiveis"),
+{
+type:"doughnut",
+data:{
+labels:["Iniciante","Intermediário","Avançado"],
+datasets:[{
+data:[iniciante,intermediario,avancado],
+backgroundColor:["#c8d69b","#a9be6f","#6f8f4d"]
+}]
+},
+options:{plugins:{legend:{position:"bottom"}}}
+})
+
+}
+
+function criarGraficoDificuldades(alunosFiltrados){
+
+if(graficoDificuldades) graficoDificuldades.destroy()
+
+let dificuldadesContagem = {
+numeros:0,
+sequencias:0,
+calculo:0,
+problemas:0
+}
+
+alunosFiltrados.forEach(aluno=>{
+
+if(aluno.dificuldades){
+
+aluno.dificuldades.forEach(d=>{
+if(dificuldadesContagem[d] !== undefined){
+dificuldadesContagem[d]++
+}
+})
+
+}
+
+})
+
+graficoDificuldades = new Chart(
+document.getElementById("graficoDificuldades"),
+{
+type:"bar",
+data:{
+labels:["Números","Sequências","Cálculo mental","Interpretação"],
+datasets:[{
+data:[
+dificuldadesContagem.numeros,
+dificuldadesContagem.sequencias,
+dificuldadesContagem.calculo,
+dificuldadesContagem.problemas
+],
+backgroundColor:"#a9be6f"
+}]
+},
+options:{plugins:{legend:{display:false}}}
+})
+
+}
+
+function criarGraficoTurmas(alunosFiltrados){
+
+if(graficoTurmas) graficoTurmas.destroy()
+
+let turmas = {}
+
+alunosFiltrados.forEach(a=>{
+if(!turmas[a.turma]) turmas[a.turma]=0
+turmas[a.turma]++
+})
+
+graficoTurmas = new Chart(
+document.getElementById("graficoTurmas"),
+{
+type:"bar",
+data:{
+labels:Object.keys(turmas),
+datasets:[{
+data:Object.values(turmas),
+backgroundColor:"#c8d69b"
+}]
+},
+options:{plugins:{legend:{display:false}}}
+})
+
+}
+
+function criarGraficoAluno(atividadesFiltradas){
+
+if(graficoAluno) graficoAluno.destroy()
+
+let alunoAtividade = {}
+
+atividadesFiltradas.forEach(a=>{
+if(!alunoAtividade[a.aluno]) alunoAtividade[a.aluno]=0
+alunoAtividade[a.aluno]+=a.acertos
+})
+
+graficoAluno = new Chart(
+document.getElementById("graficoAluno"),
+{
+type:"bar",
+data:{
+labels:Object.keys(alunoAtividade),
+datasets:[{
+label:"Acertos",
+data:Object.values(alunoAtividade),
+backgroundColor:"#a9be6f"
+}]
+}
+})
+
+}
+
+function criarGraficoTurmaAtividade(atividadesFiltradas){
+
+if(graficoTurmaAtividade) graficoTurmaAtividade.destroy()
+
+let turmaAtividade = {}
+
+atividadesFiltradas.forEach(a=>{
+
+let aluno = alunos.find(al => al.nome === a.aluno)
+if(!aluno) return
+
+let turma = aluno.turma
+
+if(!turmaAtividade[turma]) turmaAtividade[turma]=0
+
+turmaAtividade[turma]+=a.acertos
+
+})
+
+graficoTurmaAtividade = new Chart(
+document.getElementById("graficoTurmaAtividade"),
+{
+type:"bar",
+data:{
+labels:Object.keys(turmaAtividade),
+datasets:[{
+label:"Acertos",
+data:Object.values(turmaAtividade),
+backgroundColor:"#6f8f4d"
+}]
+}
+})
+
+}
+
+function atualizarDashboard(){
+
+let alunosFiltrados = obterAlunosFiltrados()
+let atividadesFiltradas = obterAtividadesFiltradas()
+
+criarGraficoNiveis(alunosFiltrados)
+criarGraficoDificuldades(alunosFiltrados)
+criarGraficoTurmas(alunosFiltrados)
+criarGraficoAluno(atividadesFiltradas)
+criarGraficoTurmaAtividade(atividadesFiltradas)
+
+}
+
+filtroTurma.addEventListener("change", atualizarDashboard)
+filtroAluno.addEventListener("change", atualizarDashboard)
+
+atualizarDashboard()
+
+</script>
+
+
+</body>
+</html>
